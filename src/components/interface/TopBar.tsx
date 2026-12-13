@@ -4,6 +4,7 @@ import type { Mode } from '../../types';
 import { exportProject, importProject } from '../../services/projectIO';
 import { Modal } from './Common';
 import { validateSequences } from '../../data/assembly-sequence/derive';
+import { AuditModal } from './Provenance';
 
 const MODES: { id: Mode; label: string; short: string }[] = [
   { id: 'livre', label: 'Exploração', short: 'Explorar' },
@@ -24,7 +25,7 @@ export function TopBar() {
   const leftOpen = useReelStore((s) => s.leftOpen);
   const rightOpen = useReelStore((s) => s.rightOpen);
   const [menu, setMenu] = useState(false);
-  const [modal, setModal] = useState<null | 'historico' | 'sobre' | 'reiniciar'>(null);
+  const [modal, setModal] = useState<null | 'historico' | 'sobre' | 'reiniciar' | 'auditoria'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const toast = useReelStore((s) => s.toast);
 
@@ -32,7 +33,7 @@ export function TopBar() {
     <header className="topbar">
       <button className={`icon-btn ${leftOpen ? 'on' : ''}`} title="Lista de componentes" onClick={() => set({ leftOpen: !leftOpen })}>☰</button>
       <div className="brand">
-        <strong>CASTER 400 3BI</strong>
+        <strong>CASTER 400 3BI(L)</strong>
         <span>Bancada técnica 3D</span>
       </div>
       <nav className="modes">
@@ -58,6 +59,7 @@ export function TopBar() {
               <button onClick={() => fileRef.current?.click()}>Importar projeto…</button>
               <hr />
               <button onClick={() => setModal('historico')}>Histórico de operações</button>
+              <button onClick={() => setModal('auditoria')}>Auditoria Caster 200 → 400</button>
               <button onClick={() => setModal('sobre')}>Sobre / confiabilidade</button>
             </div>
           )}
@@ -81,6 +83,7 @@ export function TopBar() {
       />
       {modal === 'historico' && <HistoryModal onClose={() => setModal(null)} />}
       {modal === 'sobre' && <AboutModal onClose={() => setModal(null)} />}
+      {modal === 'auditoria' && <AuditModal onClose={() => setModal(null)} />}
       {modal === 'reiniciar' && (
         <Modal title="Reinicializar a cena" onClose={() => setModal(null)}>
           <p>Todas as peças voltam à posição montada, as etapas são reiniciadas e os efeitos de visualização desligados.</p>
@@ -113,8 +116,8 @@ function AboutModal({ onClose }: { onClose: () => void }) {
   const errs = validateSequences();
   return (
     <Modal title="Sobre o simulador e confiabilidade" onClose={onClose}>
-      <p><strong>Modelo:</strong> Marine Sports Caster 400 3BI — relação 5,3:1 (confirmada na tampa).</p>
-      <p>Geometria 3D procedural, com proporções aproximadas a partir das 6 fotografias da sua unidade. <strong>Nenhuma dimensão, tolerância, torque, material ou especificação de lubrificação</strong> é fornecida: não há documentação confirmada.</p>
+      <p><strong>Modelo:</strong> Marine Sports Caster 400 3BI — relação 5,3:1 (confirmada na tampa). Sua unidade tem a barra de polegar <b>"CA400 3BiL"</b>: versão <b>L (manivela à esquerda)</b> — o modelo 3D já representa a manivela à esquerda.</p>
+      <p>Geometria 3D procedural, com proporções aproximadas a partir das 8 fotografias da sua unidade. A arquitetura interna foi adaptada de capturas de uma <b>Caster 200 3BI</b> (vídeo de terceiros), peça por peça — ver “Auditoria Caster 200 → 400” no menu. <strong>Nenhuma dimensão, tolerância, torque, material ou especificação de lubrificação</strong> é fornecida: não há documentação confirmada.</p>
       <p>O manual Marine Sports Caster 200‑400 3BI (2018) não pôde ser obtido durante o desenvolvimento. Ao obtê-lo, atualize <code>src/data</code> conforme <code>docs/ATUALIZAR-DADOS.md</code>.</p>
       <ul>
         <li><b style={{ color: '#3fbf6a' }}>N1 — Confirmado</b>: visto em fotografia real.</li>

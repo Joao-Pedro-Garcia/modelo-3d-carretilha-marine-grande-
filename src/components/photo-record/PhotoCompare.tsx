@@ -14,6 +14,7 @@ export function PhotoCompare({ photo, partId, onClose }: { photo: PhotoMeta; par
         <figure>
           <a href={photo.url} target="_blank" rel="noreferrer"><img src={photo.url} alt={photo.name} /></a>
           <figcaption>
+            {photo.model === '200' && <div className="warn-box">CASTER 200 — referência de arquitetura de terceiros. NÃO é a sua unidade 400.</div>}
             {photo.builtin ? 'Referência do projeto' : 'Registro do usuário'} · {step ? `${step.id} — ${step.title}` : 'sem etapa'}
             {photo.notes && <><br />{photo.notes}</>}
           </figcaption>

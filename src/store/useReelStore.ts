@@ -433,6 +433,18 @@ export const useReelStore = create<ReelState>()(
     {
       name: 'caster400-3bi-simulador-v1',
       storage: createJSONStorage(() => localStorage),
+      // v2 = adaptação Caster 200 → 400: posições e etapas mudaram. Preserva apenas observações e conservação.
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<ReelState>;
+        if (version >= 2) return p as ReelState;
+        const keep: Record<string, Partial<PartState>> = {};
+        for (const [k, v] of Object.entries(p.parts ?? {})) keep[k] = { notes: v.notes, conservation: v.conservation };
+        return {
+          ...p, parts: keep as ReelState['parts'], disIdx: 0, asmIdx: 0,
+          log: [...(p.log ?? []), { t: Date.now(), text: 'Modelo atualizado (adaptação Caster 200 → 400): poses e etapas reiniciadas; observações preservadas.' }],
+        } as ReelState;
+      },
       partialize: (s) => ({
         parts: s.parts, log: s.log.slice(-300), disIdx: s.disIdx, asmIdx: s.asmIdx, explode: s.explode,
         shellTransparent: s.shellTransparent, showTarget: s.showTarget, nudgeStep: s.nudgeStep, mode: s.mode === 'bancada' || s.mode === 'registro' ? 'livre' : s.mode,

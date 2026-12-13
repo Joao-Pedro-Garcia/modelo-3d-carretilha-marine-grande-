@@ -112,7 +112,7 @@ export function Workbench() {
             <h4>Fotografias</h4>
             <div className="thumbs">
               {allPhotos(userPhotos).filter((x) => x.partId === current.id || current.refPhotos?.includes(x.id)).map((p) => (
-                <button key={p.id} className="thumb" onClick={() => setCmp(p)}><img src={p.url} alt={p.name} />{p.builtin && <span>ref</span>}</button>
+                <button key={p.id} className="thumb" onClick={() => setCmp(p)}><img src={p.url} alt={p.name} />{p.builtin && <span>ref</span>}{p.model === '200' && <span className="c200">C200</span>}</button>
               ))}
             </div>
             <div className="row gap-s wrap">

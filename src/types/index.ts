@@ -24,9 +24,11 @@ export type GeometryKey =
   | 'clickerButton' | 'sideSelector'
   | 'spool' | 'spoolShaft'
   | 'handle' | 'handleKnob' | 'handleNut' | 'starDrag' | 'handleShaft' | 'mainGear' | 'pinion'
-  | 'dragWasher' | 'castControl' | 'castWasher' | 'antiReverse'
+  | 'dragWasher' | 'castControl' | 'castWasher'
   | 'centrifugalBrake' | 'worm' | 'wormTube' | 'wormGear' | 'carriage' | 'lineGuideWire' | 'pawlCap' | 'pawl'
-  | 'bearing';
+  | 'bearing' | 'rollerBearing'
+  | 'nutCover' | 'smallScrew' | 'thinWasher' | 'lockWasher' | 'rectPlate' | 'bridgePlate'
+  | 'clickerMech' | 'clutchCam' | 'pinionYoke' | 'wormBushing';
 
 export interface PartDef {
   id: string;
@@ -67,6 +69,33 @@ export interface PartDef {
   modelUrl?: string;
   /** Fotografias de referência (ids em data/references). */
   refPhotos?: string[];
+}
+
+/** Classificação da auditoria Caster 200 → Caster 400. */
+export type C400Status = 'A' | 'B' | 'C' | 'D';
+
+/**
+ * Procedência da informação, separando as quatro origens exigidas:
+ * observado na C200, confirmado na 400 do proprietário, documentação e inferência de engenharia.
+ */
+export interface Provenance {
+  status: C400Status;
+  /** O que foi observado nas fotos da Caster 200 3BI ('' = não aparece). */
+  c200: string;
+  /** O que foi confirmado na unidade Caster 400 do proprietário ('' = não confirmado). */
+  c400: string;
+  /** O que foi encontrado em documentação/fichas técnicas ('' = nada). */
+  docs: string;
+  /** Inferência de engenharia ('' = nenhuma). */
+  inference: string;
+  /** Diferenças identificadas entre 200 e 400. */
+  diff: string;
+  /** Modificação feita (ou necessária) no modelo 3D. */
+  change: string;
+  /** Fontes (ids de data/references/sources.ts). */
+  sources: string[];
+  /** Fotos da C200 que mostram a peça. */
+  c200Photos?: string[];
 }
 
 export interface DisassemblyStep {
@@ -118,6 +147,8 @@ export interface PhotoMeta {
   orientation: string;
   nearby: string;
   notes: string;
+  /** Modelo mostrado na foto: a unidade 400 do proprietário ou a Caster 200 de referência. */
+  model?: '400' | '200';
   /** true para as fotos de referência incluídas no projeto (somente leitura). */
   builtin?: boolean;
   url?: string;

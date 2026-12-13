@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 export type Preset =
   | 'blue' | 'chrome' | 'aluminum' | 'gold' | 'brass' | 'rubber' | 'plastic' | 'line' | 'steel'
-  | 'darkSteel' | 'fiber' | 'silverPlate' | 'white' | 'provisional';
+  | 'darkSteel' | 'fiber' | 'silverPlate' | 'white' | 'provisional' | 'nylon' | 'cream';
 
 const PRESETS: Record<Preset, THREE.MeshStandardMaterialParameters> = {
   blue: { color: '#1d47c4', metalness: 0.75, roughness: 0.32 },
@@ -20,6 +20,8 @@ const PRESETS: Record<Preset, THREE.MeshStandardMaterialParameters> = {
   fiber: { color: '#3a2c24', metalness: 0, roughness: 0.9 },
   white: { color: '#e8e8e8', metalness: 0, roughness: 0.6 },
   provisional: { color: '#8f6bd6', metalness: 0.3, roughness: 0.5 },
+  nylon: { color: '#efeee8', metalness: 0, roughness: 0.55 },
+  cream: { color: '#e6d9aa', metalness: 0, roughness: 0.8 },
 };
 
 export interface MatOptions {

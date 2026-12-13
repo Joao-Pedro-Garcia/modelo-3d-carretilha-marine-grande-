@@ -10,6 +10,8 @@ import { NudgePad } from '../controls/NudgePad';
 import { usePhotoStore, allPhotos } from '../../services/photoStore';
 import { PhotoCompare } from '../photo-record/PhotoCompare';
 import type { ConservationState, PhotoMeta } from '../../types';
+import { ProvenanceSection, StatusBadge } from './Provenance';
+import { provenanceOf } from '../../data/components/provenance';
 
 export function InfoPanel() {
   const id = useReelStore((s) => s.selectedId);
@@ -48,7 +50,8 @@ function PartInfo({ id }: { id: string }) {
   const prereq = installPrerequisites(id);
   const a = alignment(def, st);
   const disp = displayedPose(s, id);
-  const photos = allPhotos(userPhotos).filter((p) => p.partId === id || def.refPhotos?.includes(p.id));
+  const prov = provenanceOf(id);
+  const photos = allPhotos(userPhotos).filter((p) => p.partId === id || def.refPhotos?.includes(p.id) || prov?.c200Photos?.includes(p.id));
   const group = GROUPS.find((g) => g.id === def.group)!;
 
   return (
@@ -62,6 +65,7 @@ function PartInfo({ id }: { id: string }) {
       </div>
       <div className="row wrap gap-s">
         <ConfBadge c={def.confidence} long />
+        {prov && <StatusBadge s={prov.status} />}
         <span className="status-pill" style={{ borderColor: INSTALL_COLOR[status], color: INSTALL_COLOR[status] }}>{INSTALL_LABEL[status]}</span>
         {!isAtHome(def, st) && st.installed && <span className="status-pill warn">Deslocada</span>}
       </div>
@@ -87,6 +91,9 @@ function PartInfo({ id }: { id: string }) {
         </button>
         <button className={`btn ${s.showTarget ? 'primary' : ''}`} onClick={() => s.set({ showTarget: !s.showTarget })}>Fantasma da posição original</button>
       </div>
+
+      <h4>Procedência (Caster 200 → 400)</h4>
+      <ProvenanceSection id={id} />
 
       <h4>Função</h4>
       <p>{def.function}</p>
@@ -130,6 +137,7 @@ function PartInfo({ id }: { id: string }) {
           <button key={p.id} className="thumb" onClick={() => setCmp(p)} title={p.name}>
             <img src={p.url} alt={p.name} loading="lazy" />
             {p.builtin && <span>ref</span>}
+            {p.model === '200' && <span className="c200">C200</span>}
           </button>
         ))}
         {photos.length === 0 && <p className="small muted">Nenhuma. Adicione no Registro Fotográfico.</p>}

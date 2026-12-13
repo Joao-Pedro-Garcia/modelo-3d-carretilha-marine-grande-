@@ -53,6 +53,8 @@ export const ASSEMBLY_STEPS: AssemblyStep[] = [...DISASSEMBLY_STEPS].reverse().m
 }));
 
 /** Verificação de consistência das dependências (executada em desenvolvimento e na tela "Sobre"). */
+import { provenanceOf } from '../components/provenance';
+
 export function validateSequences(): string[] {
   const errors: string[] = [];
   const seen = new Set<string>();
@@ -68,5 +70,6 @@ export function validateSequences(): string[] {
     }
   }
   for (const p of PARTS) if (!p.structural && !seen.has(p.id)) errors.push(`Peça removível "${p.id}" fora da sequência`);
+  for (const p of PARTS) if (!provenanceOf(p.id)) errors.push(`Peça "${p.id}" sem registro de procedência`);
   return errors;
 }

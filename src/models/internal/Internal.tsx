@@ -32,22 +32,24 @@ function handleShape() {
   s.lineTo(w, L);
   s.absarc(0, L, w, 0, Math.PI, false);
   s.lineTo(-w, -L);
-  for (const v of [-0.95, -1.65]) {
-    const h = new THREE.Path();
-    h.absarc(0, v, 0.15, 0, Math.PI * 2, true);
-    s.holes.push(h);
+  // Fileira de furos pequenos em cada braço (unidade 400 do usuário). Quantidade/posição ILUSTRATIVAS.
+  for (const side of [1, -1]) {
+    for (let i = 0; i < 5; i++) {
+      const h = new THREE.Path();
+      h.absarc(0, side * (0.85 + i * 0.3), 0.09, 0, Math.PI * 2, true);
+      s.holes.push(h);
+    }
   }
   return s;
 }
 
-/** Braço da manivela dupla com emblema dourado. */
+/** Braço da manivela dupla (o emblema dourado pertence à capa da porca, peça separada). */
 export function Handle() {
   const m = useMat();
   return (
     <group>
       <mesh geometry={extrudeX('handleArm', handleShape(), 0.18, 0.02)} material={m.get('blue')} castShadow />
       <mesh geometry={cylX(0.55, 0.22, 32)} material={m.get('blue')} />
-      <mesh position={[0.12, 1.3, 0]} scale={[1, 1.5, 1]} geometry={cylX(0.3, 0.05, 32)} material={m.get('gold')} />
       {[2.5, -2.5].map((y) => (
         <mesh key={y} position={[0.15, y, 0]} geometry={cylX(0.09, 0.3, 12)} material={m.get('chrome')} />
       ))}
@@ -67,7 +69,7 @@ export function HandleKnob() {
 
 export function HandleNut() {
   const m = useMat();
-  return <mesh geometry={cylX(0.22, 0.22, 6)} material={m.get('steel')} />;
+  return <mesh geometry={cylX(0.22, 0.22, 6)} material={m.get('brass')} />;
 }
 
 export function CastControl() {
@@ -82,24 +84,30 @@ export function CastControl() {
 
 export function CastWasher() {
   const m = useMat();
-  return <mesh geometry={cylX(0.27, 0.04, 24)} material={m.get('fiber')} />;
+  // Dois discos de atrito (preto + bege), como na C200.
+  return (
+    <group>
+      <mesh position={[-0.012, 0, 0]} geometry={ringX(0.1, 0.27, -0.01, 0.01, 32)} material={m.get('fiber')} />
+      <mesh position={[0.012, 0, 0]} geometry={ringX(0.1, 0.27, -0.01, 0.01, 32)} material={m.get('cream')} />
+    </group>
+  );
 }
 
-/** REPRESENTAÇÃO PROVISÓRIA de freio centrífugo (existência não confirmada). */
+/** Freio centrífugo: cubo + 2 pastilhas brancas com bucha de latão (arranjo visto na C200). */
 export function CentrifugalBrake() {
   const m = useMat();
-  const blocks = Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2);
   return (
     <group>
       <mesh geometry={cylX(0.3, 0.25, 24)} material={m.get('darkSteel')} />
-      {blocks.map((a) => (
+      {[0, Math.PI].map((a) => (
         <group key={a} rotation={[a, 0, 0]}>
           <mesh position={[0, 0.45, 0]} material={m.get('darkSteel')}>
             <boxGeometry args={[0.05, 0.3, 0.05]} />
           </mesh>
           <mesh position={[0, 0.62, 0]} material={m.get('white')}>
-            <boxGeometry args={[0.16, 0.12, 0.12]} />
+            <boxGeometry args={[0.16, 0.14, 0.14]} />
           </mesh>
+          <mesh position={[0, 0.62, 0]} geometry={cylX(0.035, 0.18, 10)} material={m.get('brass')} />
         </group>
       ))}
     </group>

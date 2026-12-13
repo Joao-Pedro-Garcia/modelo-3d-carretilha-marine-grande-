@@ -6,6 +6,7 @@ import { useMat } from './materials';
 import * as Ext from '../external/External';
 import * as Int from '../internal/Internal';
 import * as Gears from '../gears/Gears';
+import * as A4 from '../internal/Adapt400';
 import { ThumbScrew, PhillipsScrew } from '../screws/Screws';
 import { Bearing } from '../bearings/Bearing';
 
@@ -36,7 +37,6 @@ const PROCEDURAL: Record<GeometryKey, () => ReactElement> = {
   dragWasher: Gears.DragWashers,
   castControl: Int.CastControl,
   castWasher: Int.CastWasher,
-  antiReverse: Gears.AntiReverse,
   centrifugalBrake: Int.CentrifugalBrake,
   worm: Int.Worm,
   wormGear: Gears.WormGear,
@@ -45,6 +45,17 @@ const PROCEDURAL: Record<GeometryKey, () => ReactElement> = {
   pawlCap: Int.PawlCap,
   pawl: Int.Pawl,
   bearing: Bearing,
+  rollerBearing: Gears.RollerBearing,
+  nutCover: A4.NutCover,
+  smallScrew: A4.SmallScrew,
+  thinWasher: A4.ThinWasher,
+  lockWasher: A4.LockWasher,
+  rectPlate: A4.RectPlate,
+  bridgePlate: A4.BridgePlate,
+  clickerMech: A4.ClickerMech,
+  clutchCam: A4.ClutchCam,
+  pinionYoke: A4.PinionYoke,
+  wormBushing: A4.WormBushing,
 };
 
 /** Modelo GLB real (quando `modelUrl` for definido no catálogo). Origem do GLB = pose montada da peça. */

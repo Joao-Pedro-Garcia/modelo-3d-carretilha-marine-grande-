@@ -209,3 +209,20 @@ ol.history { font-size: 12.5px; padding-left: 28px; } ol.history time { color: v
   .icon-btn { min-width: 30px; height: 32px; }
   .viewbar-body { max-width: calc(100vw - 16px); }
 }
+
+/* Procedência / auditoria C200 → 400 */
+.prov dl { margin: 6px 0; }
+.prov-row { border-left: 3px solid var(--line); padding: 2px 8px; margin: 4px 0; }
+.prov-row dt { font-size: 11px; color: var(--muted, #8b949e); }
+.prov-row dd { margin: 0; font-size: 13px; }
+.prov-c200 { border-left-color: #a371f7; }
+.prov-c400 { border-left-color: #3fb950; }
+.prov-docs { border-left-color: #58a6ff; }
+.prov-inf { border-left-color: #d29922; }
+.prov .sources a { color: #58a6ff; word-break: break-word; }
+.audit-wrap { overflow: auto; max-height: 55vh; margin: 8px 0; }
+.audit { border-collapse: collapse; width: 100%; }
+.audit th, .audit td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.audit tbody tr { cursor: pointer; } .audit tbody tr:hover { background: #ffffff0d; }
+.thumb span.c200 { background: #a371f7; color: #fff; left: auto; right: 2px; }
+.chip.c200-chip { border-color: #a371f7; color: #a371f7; }

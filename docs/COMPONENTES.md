@@ -1,50 +1,47 @@
 # Catálogo de componentes e confiabilidade
 
-Fonte de dados: `src/data/components/parts.ts`. Referências: 6 fotos da unidade real (`public/references/`).
-O manual Marine Sports Caster 200‑400 3BI (2018) **não pôde ser obtido** durante o desenvolvimento.
+Fonte de dados: `src/data/components/parts.ts` (peças) e `src/data/components/provenance.ts` (procedência).
+Referências: 8 fotos da unidade real (`public/references/ref-01…08`) e 5 capturas de uma **Caster 200 3BI**
+de terceiros (`public/references/caster200/`), usadas só como referência de arquitetura.
 
-| Nº | Peça | Nível | Evidência / pendência |
-|---|---|---|---|
-| 1 | Estrutura metálica (anéis) | N1 | Anéis visíveis; ponte inferior ilustrativa |
-| 2 | Tampa lateral — lado da manivela | N1 | "5.3:1 GEAR", "BEARING"; interior ilustrativo |
-| 3–5 | Parafusos serrilhados da tampa (3) | N1 | Foto 3; comprimento ilustrativo |
-| 6 | Tampa oposta "caster" | N1 | Foto 6; se sai inteira ou só a capa: **a confirmar** |
-| 7–10 | Parafusos Phillips (4) | N1 | Foto 6 |
-| 11 | Pé de fixação | N1 | |
-| 12 | Barra de polegar CA400 3BI | N1 | Função de embreagem: provável |
-| 13–14 | Barras frontais | N1 | Posição aproximada |
-| 15 | Barra traseira | N2 | Posição provável |
-| 16 | Botão preto estriado (tampa manivela) | N1 | **Função não confirmada** (provável catraca) |
-| 17 | Seletor preto curvo (tampa oposta) | N1 | **Função não confirmada** |
-| 20 | Carretel | N1 | Diâmetros ilustrativos |
-| 21 | Eixo do carretel | N2 | |
-| 30–32 | Manivela dupla + 2 manoplas | N1 | Fixação das manoplas a confirmar |
-| 33 | Porca da manivela | N2 | Não visível; pode haver trava/placa |
-| 34 | Eixo da manivela | N2 | Posição do eixo provável |
-| 35 | Engrenagem principal | N2 | Relação 5,3:1 **confirmada**; dentes ilustrativos (53/10) |
-| 36 | Pinhão | N2 | |
-| 37 | Engrenagem do sem-fim | **N3** | Cadeia de acionamento não observada |
-| 40 | Estrela de fricção | N1 | |
-| 41 | Botão de regulagem serrilhado | N1 | Função de tensão do carretel: provável |
-| 42 | Pastilha da regulagem | N2 | |
-| 43 | Discos de fricção | N2 | Quantidade/material/ordem a confirmar |
-| 44 | Anti-retorno | **N3** | Tipo e posição a confirmar |
-| 45 | Freio de lançamento centrífugo | **N3** | **Existência não confirmada** |
-| 50 | Tubo da guia | N1 | |
-| 51 | Eixo sem-fim | N2 | |
-| 52 | Carro da guia | N1 | Forma de retirada a confirmar |
-| 53 | Passador em U | N1 | |
-| 54 | Tampa da lingueta | N2 | Cilindro visível; função provável |
-| 55 | Lingueta | N2 | |
-| 60 | Rolamento carretel lado manivela | N2 | "BEARING" na tampa |
-| 61 | Rolamento carretel lado oposto | N2 | |
-| 62 | Terceiro rolamento | **N3** | "3BI" sugere 3 rolamentos; posição é hipótese |
+A tabela completa — peça por peça, com classe A/B/C/D, as quatro origens da informação separadas
+(observado na C200 / confirmado na 400 / documentação / inferência), diferença e alteração no 3D — está em
+**[`AUDITORIA-CASTER200-400.md`](AUDITORIA-CASTER200-400.md)**, gerada dos dados com `npm run docs:auditoria`.
+No aplicativo: menu ⋮ → **Auditoria Caster 200 → 400**, e a seção **Procedência** no painel de cada peça.
+
+## Níveis de confiança (posição/forma no modelo 3D)
+
+- **N1 — confirmado:** visto em fotografia da sua unidade.
+- **N2 — provável:** visto na C200 ou citado em ficha técnica da 400; não visto na sua unidade.
+- **N3 — provisório:** inferido; forma e posição ilustrativas.
+
+## Classes da auditoria C200 → C400
+
+- **A — compartilhada e confirmada:** coroa (reposição anunciada como comum 400/200) e unha da guia (kits 400/200).
+- **B — diferente e confirmada:** carretel (190 m × 140 m em 0,40 mm), braço da manivela (fileira de furos
+  pequenos na 400), barra de polegar ("CA400 3BiL").
+- **C — precisa de adaptação:** arquitetura vista na C200 e presente na 400, com dimensões não medidas.
+- **D — não confirmada:** peça vista só na C200 ou inferida.
+
+## Mudanças desta revisão (adaptação C200 → 400)
+
+- Removidos: "anti-retorno" genérico e "terceiro rolamento (hipótese)". Entra o **rolamento de roletes**
+  (ficha técnica: 2 de esferas + 1 de roletes, anti-reverso infinito).
+- Novas peças (vistas na C200): capa da porca com emblema (confirmada na 400, ref-08) e seu parafuso,
+  arruela-trava, arruela fina, placa de furo retangular, placa-ponte triangular, mecanismo da catraca,
+  placa-came da embreagem, disco com 2 molas do pinhão e bucha do sem-fim.
+- Coroa e pinhão em nylon branco; porca da manivela em latão; 3 arruelas sob a estrela (1 redonda + 2 oblongas);
+  2 discos de atrito na regulagem (preto + bege); freio centrífugo com 2 pastilhas; emblema dourado movido
+  do braço para a capa da porca; rótulo "CA400 3BiL".
+- Sequência de desmontagem: 27 etapas (antes 22).
 
 ## Precisam de novas referências (prioridade)
 
-1. Interior da tampa do lado da manivela (foto logo após retirá-la): coroa, pinhão, discos, anti-retorno, 3º rolamento, embreagem.
-2. Interior da tampa oposta: existe freio? qual tipo? o seletor curvo atua em quê?
-3. Fixação da manivela (porca / trava / placa).
+1. Foto do interior da tampa do lado da manivela **da sua 400** logo após retirá-la: confirma placa-ponte,
+   coroa de nylon, pinhão, came da embreagem e posição do rolamento de roletes.
+2. Interior da tampa oposta: quantidade de pastilhas do freio centrífugo e o que o seletor curvo aciona.
+3. Fixação da manivela da sua 400: parafuso da capa, arruela-trava, arruela fina, placa retangular.
 4. Ordem e sentido das arruelas sob a estrela.
-5. Retirada do carro da guia e do sem-fim; engrenagem de acionamento da guia.
-6. Medidas reais (paquímetro) para substituir as proporções ilustrativas.
+5. Medidas reais (paquímetro) para substituir as proporções ilustrativas — principalmente largura do chassi
+   e diâmetro do carretel, que devem diferir da 200.
+6. Manual "Marine Sports Caster 200‑400 3BI" (não acessível neste ambiente).

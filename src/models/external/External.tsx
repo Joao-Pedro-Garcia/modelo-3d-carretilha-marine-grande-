@@ -83,7 +83,7 @@ export function Foot() {
 
 export function ThumbBar() {
   const m = useMat();
-  const t = textTexture('CA400 3BI', { w: 512, h: 128, color: '#d6b25a' });
+  const t = textTexture('CA400 3BiL', { w: 512, h: 128, color: '#d6b25a' });
   const a = (-100 * Math.PI) / 180;
   return (
     <group>

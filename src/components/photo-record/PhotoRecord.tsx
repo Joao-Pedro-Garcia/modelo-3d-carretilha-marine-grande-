@@ -74,7 +74,7 @@ export function PhotoRecord() {
             <div key={p.id} className="gcard">
               <button className="gimg" onClick={() => setCmp(p)} title="Comparar com o modelo 3D"><img src={p.url} alt={p.name} loading="lazy" /></button>
               <div className="gbody small">
-                <b>{p.name}</b> {p.builtin && <span className="chip">referência</span>}
+                <b>{p.name}</b> {p.builtin && <span className="chip">referência</span>}{p.model === '200' && <span className="chip c200-chip" title="Caster 200 (vídeo de terceiros) — referência de arquitetura, NÃO é a unidade 400">C200 — não é a sua 400</span>}
                 <div className="muted">{p.stepId || 'sem etapa'} · {p.partId ? PART_MAP[p.partId]?.name : 'sem componente'}</div>
                 {p.notes && <div className="clip2">{p.notes}</div>}
                 <div className="row gap-s">

@@ -1,0 +1,1 @@
+Cópia de segurança do commit 407fe24 (antes da adaptação Caster 200 → 400). Não é compilada.
