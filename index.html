@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carretilha Marine Caster 400 em 3D</title>
-<meta name="claude:search" content="Modelo 3D interativo de uma carretilha de pesca grande (Marine Sports Caster 400) com montagem e desmontagem animadas, peça por peça, na ordem de um vídeo de montagem. Tem controle de velocidade, pausa, parada em um passo escolhido, montagem manual clicando nas peças e câmeras prontas (frente, lados, seguir peça, cinema) em perspectiva ou ortográfica. Visual azul anodizado, cromado e latão sobre uma bancada.">
+<meta name="claude:search" content="Modelo 3D interativo de uma carretilha de pesca grande (Marine Sports Caster 400) em que você arrasta as peças livremente até o lugar, com guia de encaixe, e aperta parafusos e porca escolhendo a ferramenta certa numa caixa de ferramentas. Também anima a montagem e a desmontagem na ordem de um vídeo, com velocidade, pausa, parada num passo e câmeras (seguir peça, cinema, perspectiva ou ortográfica). Visual azul anodizado, cromado e latão sobre uma bancada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 #bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
 #tip{position:absolute;pointer-events:none;background:#0d1117e6;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;display:none;white-space:nowrap}
-#msg{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--acc);color:#1a1300;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;display:none;max-width:90%;text-align:center}
+#msg{position:absolute;left:50%;top:148px;transform:translateX(-50%);background:var(--acc);color:#1a1300;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;display:none;max-width:90%;text-align:center}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .sec{padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -44,7 +44,20 @@ label{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px}
 input[type=range]{flex:1;accent-color:var(--blue);height:36px}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 #spd{font-variant-numeric:tabular-nums;width:3.5em;text-align:right;font-weight:600}
-#list{overflow-y:auto;flex:1;padding:6px 8px 16px}
+#list{overflow-y:auto;flex:1;position:relative;padding:6px 8px 16px;min-height:180px}
+#list em{display:block;font-style:normal;font-size:12px;color:var(--blue)}
+#tray{position:absolute;top:92px;left:16px;right:16px;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#tray button{flex:none;min-height:40px;font-size:14px;background:var(--panel);box-shadow:0 2px 8px #0002}
+#tray button.need{border:2px solid var(--acc)}
+#tray button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#tray button.pulse{animation:pulse .5s 4 alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+#now .x{font-size:13px;color:var(--blue);margin-top:4px;font-weight:600}
+summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-height:28px}
+#tools{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:30vh;overflow-y:auto}
+#tools li{font-size:13.5px;padding:4px 8px;border-radius:8px;border:1px solid transparent}
+#tools li span{display:block;color:var(--mute);font-size:12.5px}
+#tools li.need{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 #list button{display:grid;grid-template-columns:2.2em 3.2em minmax(0,1fr);gap:6px;align-items:center;width:100%;text-align:left;border:0;border-radius:8px;min-height:38px;background:none;font-size:14px;padding:4px 8px}
 #list button span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}
 #list button span:nth-child(2){color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
@@ -54,7 +67,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 #list button.mnt span:last-child{font-weight:600}
 .note{font-size:12.5px;color:var(--mute);padding:8px 16px 0;margin:0}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#list{max-height:60vh}#now{padding:10px 12px}#now b{font-size:16px}}
-@media(max-width:600px){#now .d{display:none}#hud p{display:none}}
+@media(max-width:600px){#now .d{display:none}#hud p{display:none}#tray{top:56px}}
+@media(prefers-reduced-motion:reduce){#tray button.pulse{animation:none}}
 @media(prefers-reduced-motion:reduce){#bar i{transition:none}}
 </style>
 </head>
@@ -62,9 +76,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 <div id="app">
   <div id="stage">
     <div id="loading">Carregando o modelo 3D…</div>
-    <div id="hud"><h1>Carretilha Marine Caster 400</h1><p>Montagem completa, na ordem do vídeo · arraste para girar, role para aproximar</p></div>
+    <div id="hud"><h1>Carretilha Marine Caster 400</h1><p>Arraste as peças até a carretilha · clique numa peça para ela ir sozinha · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar</p></div>
+    <div id="tray" aria-label="Caixa de ferramentas"></div>
     <div id="msg"></div>
-    <div id="now"><small id="nowN">Passo 0 de 0</small><b id="nowT">Peças na bancada</b><div class="d" id="nowD">Aperte Montar para começar.</div><div id="bar"><i></i></div></div>
+    <div id="now"><small id="nowN">Passo 0 de 0</small><b id="nowT">Peças na bancada</b><div class="d" id="nowD">Aperte Montar para começar.</div><div class="x" id="nowX"></div><div id="bar"><i></i></div></div>
     <div id="tip"></div>
   </div>
   <aside>
@@ -86,13 +101,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
       <label><input type="checkbox" id="each"> Pausar depois de cada peça</label>
     </div>
     <div class="sec">
-      <h2>Modo</h2>
-      <div class="row">
-        <button id="mAuto" class="on">Automático</button>
-        <button id="mMan">Manual: clicar nas peças</button>
-      </div>
-    </div>
-    <div class="sec">
       <h2>Câmera</h2>
       <div class="row" id="cams"></div>
       <div class="row" style="margin-top:6px">
@@ -100,6 +108,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
         <button id="pOrtho">Ortográfica</button>
       </div>
     </div>
+    <details class="sec" open><summary>Ferramentas necessárias</summary><ul id="tools"></ul></details>
     <p class="note">Ordem e peças tiradas do vídeo “Montando uma Carretilha Marine Sports Caster 400-3bi”. Os tempos indicam onde cada peça aparece. Clique num passo para pular até ele.</p>
     <div id="list"></div>
   </aside>
@@ -346,152 +355,278 @@ part('10:31','Calço preto do botão de tensão','RS',R,'Disco preto colocado de
 part('10:34','Calço branco de teflon','RS',R,'Disco branco de fricção sobre o calço preto, com uma gota de óleo.',()=>cyl(0.3,0.04,M.white,4.39,0,0,32));
 part('10:40','Botão de tensão do carretel','RS',R,'Botão cromado recartilhado, rosqueado no sentido horário até assentar.',()=>grp(4.55,0,0,gear(0.46,48,0.03,0.42,M.chrome,0,false),cyl(0.36,0.05,M.chrome,0.23,0,0,40)),'x');
 
+const frameMeshes=[];frame.traverse(o=>{if(o.isMesh){o.material=o.material.clone();frameMeshes.push(o)}});
+/* ---------- tools needed per step (from the video) ---------- */
+const TOOLS={
+ fenda:['Fenda','Chave de fenda pequena','aperta os parafusos de fenda'],
+ phil:['Phillips','Chave Phillips','aperta os parafusos de cruz'],
+ boca:['Chave de boca','Chave de boca','aperta a porca sextavada da manivela'],
+ allen:['Allen','Chave allen','aperta o parafuso trava da porca'],
+ eclip:['Alicate E','Alicate ou ferramenta de presilha E','encaixa a presilha E no sem-fim'],
+ pinca:['Pinça','Pinça de precisão','segura arruelas, molas e parafusos pequenos'],
+ pang:['Pinça curva','Pinça angulada','coloca os calços na ponta do sem-fim'],
+ graxa:['Graxa','Graxa para engrenagens','engrenagens, eixo e rosca da estrela'],
+ oleo:['Óleo','Óleo de carretilha','rolamentos, buchas e sem-fim'],
+ cot:['Cotonete','Cotonete','espalha a graxa nos dentes'],
+};
+const TT={'Parafuso da bucha 1':'fenda|','Parafuso da bucha 2':'fenda|','Arruela de cobre':'|pinca','Parafuso da lingueta':'fenda|pinca',
+ 'Eixo de latão da manivela':'|graxa','Arruela pequena do came':'|pinca','Engrenagem principal (coroa)':'|graxa','Mola do garfo 1':'|pinca','Mola do garfo 2':'|pinca',
+ 'Colar interno do rolamento':'|graxa,cot','Rolamento anti-reverso de roletes':'|oleo','Parafuso da tampa 1':'fenda|','Parafuso da tampa 2':'fenda|',
+ 'Calço de aço':'|pang','Calço de latão':'|pang','Presilha E':'eclip|','Apoio de polegar':'|pinca','Tampa do pino-guia':'|oleo','Mola do clique':'|pinca',
+ 'Engrenagem branca intermediária':'|graxa,cot','Encaixar a ponte na armação':'|oleo','Parafuso da tampa esquerda 1':'phil|','Parafuso da tampa esquerda 2':'phil|',
+ 'Parafuso da tampa esquerda 3':'phil|','Estrela de fricção':'|graxa,cot','Arruela da porca':'|pinca','Porca sextavada':'boca|','Parafuso trava da porca':'allen|pinca',
+ 'Parafuso da capa':'phil|','Calço branco de teflon':'|oleo','Botão de tensão do carretel':'|oleo'};
+for(const k in TT)if(!S.some(s=>s.n===k))console.warn('tool map: unknown step',k);
+for(const s of S){const [t,x]=(TT[s.n]||'|').split('|');s.tool=t||null;s.aux=x?x.split(','):[];s.needs=[...(s.tool?[s.tool]:[]),...s.aux]}
+
 /* ---------- build parts, record final + parking positions ---------- */
 const partsOnly=S.filter(s=>!s.mount);
-for(const s of S){if(s.mount)continue;
+for(const s of partsOnly){
   s.obj=s.build();s.fin={p:s.obj.position.clone(),q:s.obj.quaternion.clone()};
-  s.obj.traverse(o=>{o.userData.step=s;if(o.isMesh){o.castShadow=true}});
+  s.obj.traverse(o=>{o.userData.step=s;if(o.isMesh)o.castShadow=true});
   s.group=s.g==='F'?frame:groups[s.g];
   const b=new T.Box3().setFromObject(s.obj);const r=b.getSize(new T.Vector3()).length()/2;
-  if(r<0.45){const h=new T.Mesh(new T.SphereGeometry(0.45,8,6),new T.MeshBasicMaterial({visible:false}));h.position.copy(b.getCenter(new T.Vector3()).sub(s.obj.position).applyQuaternion(s.obj.quaternion.clone().invert()));h.userData.step=s;h.castShadow=false;s.obj.add(h)}
+  if(r<0.5){const h=new T.Mesh(new T.SphereGeometry(0.5,8,6),new T.MeshBasicMaterial({visible:false}));h.position.copy(b.getCenter(new T.Vector3()).sub(s.obj.position).applyQuaternion(s.obj.quaternion.clone().invert()));h.userData.step=s;h.userData.proxy=true;h.castShadow=false;s.obj.add(h)}
 }
-// shelf-pack parked parts on the bench, in front of the reel
 {let cx=-21,rowZ=-6.8,rowD=0;const W=21;
  for(const s of partsOnly){const o=s.obj;o.position.set(0,0,0);o.quaternion.copy(s.fin.q);o.updateMatrixWorld(true);
   const b=new T.Box3().setFromObject(o);const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
   const w=Math.max(sz.x,0.5)+0.55,d=Math.max(sz.z,0.5)+0.55;
   if(cx+w>W){cx=-21;rowZ-=rowD;rowD=0}
-  s.park=new T.Vector3(cx+w/2-c.x,FLOOR-b.min.y+0.01,rowZ-d/2-c.z);cx+=w;rowD=Math.max(rowD,d);
+  s.park=new T.Vector3(cx+w/2-c.x,FLOOR-b.min.y+0.01,rowZ-d/2-c.z);s.floorY=s.park.y;cx+=w;rowD=Math.max(rowD,d);
   o.position.copy(s.park);scene.add(o)}
 }
 const N=S.length;
 const benchZ=Math.min(...partsOnly.map(s=>s.park.z))-1;
-const mountIdx={};S.forEach((s,i)=>{if(s.mount)mountIdx[s.g]=i});
+const mountStep={},groupBase={},mounted={RS:false,SP:false,LS:false};
+S.forEach(s=>{if(s.mount)mountStep[s.g]=s;else if(s.g!=='F'&&!groupBase[s.g])groupBase[s.g]=s});
+const ZERO=new T.Vector3(),AX=new T.Vector3(1,0,0),AY=new T.Vector3(0,1,0);
+
+/* ---------- 3D tools shown while tightening ---------- */
+const handleMat=P({color:0xd8322a,roughness:0.45,clearcoat:0.6}),yel=P({color:0xf2c230,roughness:0.45,clearcoat:0.6});
+function driver(tip,hm){const g=new T.Group();g.add(cyl(0.05,2.2,M.steel,1.1,0,0,16),cyl(0.22,1.5,hm,2.95,0,0,24,0.18));
+  g.add(tip==='flat'?mk(new T.BoxGeometry(0.1,0.14,0.03),M.steel,0.03,0,0):cyl(0.05,0.14,M.steel,0.05,0,0,4,0.01));return g}
+const tool3d={
+ fenda:driver('flat',handleMat),phil:driver('cross',yel),
+ boca:(()=>{const s=new T.Shape();s.absarc(0,0,0.55,0,2*PI,false);const h=new T.Path();for(let k=0;k<6;k++){const a=k*PI/3;k?h.lineTo(0.31*Math.cos(a),0.31*Math.sin(a)):h.moveTo(0.31,0)}h.closePath();s.holes.push(h);
+   const g=new T.Group();g.add(ext(s,0.12,M.chrome));const bar=mk(new T.BoxGeometry(0.1,3.2,0.34),M.chrome,0,1.9,0);g.add(bar);return g})(),
+ allen:(()=>{const g=new T.Group();g.add(cyl(0.05,0.8,M.blackGloss,0.4,0,0,6));g.add(mk(new T.CylinderGeometry(0.05,0.05,2.2,6),M.blackGloss,0.8,1.1,0));return g})(),
+ eclip:(()=>{const g=driver('flat',P({color:0x2f6f3a,roughness:0.5}));return g})(),
+};
+for(const k in tool3d){tool3d[k].visible=false;tool3d[k].traverse(o=>o.castShadow=true);scene.add(tool3d[k])}
+const tq=new T.Quaternion(),tq2=new T.Quaternion(),tv=new T.Vector3();
+function showTool(s,ang,away){for(const k in tool3d)tool3d[k].visible=false;if(!s||!s.tool)return;const m=tool3d[s.tool];m.visible=true;
+  s.obj.getWorldPosition(tv);m.position.copy(tv).addScaledVector(s.a,0.12+(away||0));
+  tq.setFromUnitVectors(AX,s.a);tq2.setFromAxisAngle(AX,ang);m.quaternion.copy(tq).multiply(tq2)}
 
 /* ---------- state ---------- */
-let done=0,anim=null,playing=0,speed=1,stopAt=-1,eachPause=false,manual=false;
+// part state: park (bench) · loose (left somewhere by the user) · wait (in place, needs its tool) · in (installed)
+const isIn=s=>s.mount?mounted[s.g]:s.st==='in';
+const nIn=()=>S.filter(isIn).length;
+let anim=null,playing=0,speed=1,stopAt=-1,eachPause=false,activeTool=null,last=null;
 const BASE=1.5;
-function setInstant(k){anim=null;done=k;
-  for(const g in groups)groups[g].position.copy(k>mountIdx[g]?new T.Vector3():offs[g]);
-  for(const s of partsOnly){const i=S.indexOf(s);
-    if(i<k){s.group.attach(s.obj);s.obj.position.copy(s.fin.p);s.obj.quaternion.copy(s.fin.q)}
-    else{scene.attach(s.obj);s.obj.position.copy(s.park);s.obj.quaternion.copy(s.fin.q)}}
-  ui()}
-const ease=u=>u<0.5?4*u*u*u:1-(-2*u+2)**3/2;
+function placeIn(s){s.group.attach(s.obj);s.obj.position.copy(s.fin.p);s.obj.quaternion.copy(s.fin.q);s.st='in'}
+function placePark(s){scene.attach(s.obj);s.obj.position.copy(s.park);s.obj.quaternion.copy(s.fin.q);s.st='park'}
 function finalWorld(s){s.group.updateMatrixWorld(true);return s.group.localToWorld(s.fin.p.clone())}
-function startStep(dir){
-  if(anim)return false;
-  const i=dir>0?done:done-1;if(i<0||i>=N)return false;
-  const s=S[i];anim={i,dir,u:dir>0?0:1,s};
-  if(!s.mount){if(dir<0)scene.attach(s.obj);anim.F=finalWorld(s);anim.pre=anim.F.clone().addScaledVector(s.a,2.8);anim.P0=s.park.clone()}
-  focusOn(s);ui();return true}
-const tmp=new T.Vector3(),qs=new T.Quaternion();
-function applyAnim(){const {s,u}=anim;
-  if(s.mount){groups[s.g].position.copy(offs[s.g]).multiplyScalar(1-ease(u));return}
-  const o=s.obj;
-  if(u<0.6){const v=ease(u/0.6);const P0=anim.P0,P1=anim.pre;const lift=Math.max(P0.y,P1.y)+3.5;
-    // quadratic bezier with a lifted midpoint
-    const mx=(P0.x+P1.x)/2,mz=(P0.z+P1.z)/2;const a=(1-v)*(1-v),b=2*(1-v)*v,c=v*v;
-    o.position.set(a*P0.x+b*mx+c*P1.x,a*P0.y+b*lift+c*P1.y,a*P0.z+b*mz+c*P1.z);o.quaternion.copy(s.fin.q)}
-  else{const v=ease((u-0.6)/0.4);o.position.lerpVectors(anim.pre,anim.F,v);o.quaternion.copy(s.fin.q);
-    if(s.spin){qs.setFromAxisAngle(s.spin==='y'?new T.Vector3(0,1,0):new T.Vector3(1,0,0),(1-v)*PI*6);o.quaternion.multiply(qs)}}}
-function finishAnim(){const {s,dir}=anim;
-  if(!s.mount){if(dir>0){s.group.attach(s.obj);s.obj.position.copy(s.fin.p);s.obj.quaternion.copy(s.fin.q)}else{s.obj.position.copy(s.park);s.obj.quaternion.copy(s.fin.q)}}
-  else groups[s.g].position.copy(dir>0?new T.Vector3():offs[s.g]);
-  done+=dir;anim=null;
-  if(playing){const hit=(done===stopAt);if(hit||eachPause||done===0||done===N){playing=0;if(hit)toast('Parou no passo '+done+', como você pediu.')}}
+function waitWorld(s){return finalWorld(s).addScaledVector(s.a,0.4)}
+function setInstant(k){anim=null;showTool(null);
+  for(const g in groups){mounted[g]=k>S.indexOf(mountStep[g]);groups[g].position.copy(mounted[g]?ZERO:offs[g])}
+  partsOnly.forEach(s=>S.indexOf(s)<k?placeIn(s):placePark(s));last=k>0?S[k-1]:null;ui()}
+const ease=u=>u<0.5?4*u*u*u:1-(-2*u+2)**3/2;
+function arcPos(a,b,v,o){const lift=Math.max(a.y,b.y)+3.5,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,A=(1-v)**2,B=2*(1-v)*v,C=v*v;return o.set(A*a.x+B*mx+C*b.x,A*a.y+B*lift+C*b.y,A*a.z+B*mz+C*b.z)}
+const nextIdx=()=>S.findIndex(s=>!isIn(s));
+function lastIdx(){for(let i=N-1;i>=0;i--)if(isIn(S[i]))return i;return -1}
+// kinds: fly (bench/loose -> place), back (place -> bench), mount, unmount, settle (short slide), tight (tool turns it in)
+function begin(kind,s,opt={}){
+  anim={kind,s,u:0,dur:opt.dur||BASE,toWait:!!opt.toWait};
+  if(kind==='mount'||kind==='unmount'){anim.G0=groups[s.g].position.clone();anim.G1=kind==='mount'?ZERO.clone():(opt.to||offs[s.g].clone());anim.dur=opt.dur||1.9}
+  else{scene.attach(s.obj);anim.P0=s.obj.position.clone();anim.F=finalWorld(s);anim.pre=anim.F.clone().addScaledVector(s.a,2.8);anim.W=waitWorld(s);
+    if(kind==='back')anim.P1=opt.to||s.park.clone();
+    if(kind==='settle')anim.P1=opt.to;
+    if(kind==='tight')anim.dur=opt.dur||1.1;}
+  focusOn(s);ui()}
+function startStep(dir){if(anim)return false;const i=dir>0?nextIdx():lastIdx();if(i<0)return false;const s=S[i];
+  if(s.mount)begin(dir>0?'mount':'unmount',s);
+  else if(dir>0)begin(s.st==='wait'?'tight':'fly',s);else begin('back',s);
+  return true}
+const qs=new T.Quaternion();
+function applyAnim(){const {kind,s}=anim,u=Math.min(1,anim.u);
+  if(kind==='mount'||kind==='unmount'){groups[s.g].position.lerpVectors(anim.G0,anim.G1,ease(u));return}
+  const o=s.obj;o.quaternion.copy(s.fin.q);let sp=0,tool=false;
+  if(kind==='fly'){const end=anim.toWait?anim.W:anim.F;
+    if(u<0.6)arcPos(anim.P0,anim.pre,ease(u/0.6),o.position);else{const v=ease((u-0.6)/0.4);o.position.lerpVectors(anim.pre,end,v);if(!anim.toWait){sp=1-v;tool=!!s.tool}}}
+  else if(kind==='back'){if(u<0.4){const v=ease(u/0.4);o.position.lerpVectors(anim.P0,anim.pre,v);sp=v;tool=!!s.tool&&v<0.5}else arcPos(anim.pre,anim.P1,ease((u-0.4)/0.6),o.position)}
+  else if(kind==='settle'){o.position.lerpVectors(anim.P0,anim.P1,ease(u));if(anim.spin)sp=1-u}
+  else if(kind==='tight'){const v=ease(u);o.position.lerpVectors(anim.P0,anim.F,v);sp=1-v;tool=true}
+  const ang=sp*PI*6;
+  if(s.spin&&sp)o.quaternion.multiply(qs.setFromAxisAngle(s.spin==='y'?AY:AX,ang));
+  showTool(tool?s:null,-ang,0)}
+function finishAnim(){const {kind,s}=anim;anim=null;showTool(null);
+  if(kind==='mount'){mounted[s.g]=true;groups[s.g].position.set(0,0,0)}
+  else if(kind==='unmount'){mounted[s.g]=false}
+  if(kind==='fly'){if(s._toWait){s.st='wait';s.group.attach(s.obj);s._toWait=false;needTool(s)}else placeIn(s)}
+  if(kind==='tight')placeIn(s);
+  if(kind==='back'){s.st=s._backTo||'park';s._backTo=null}
+  if(kind==='settle'){if(s._settleTo==='in')placeIn(s);else if(s._settleTo==='wait'){s.st='wait';s.group.attach(s.obj);needTool(s)}else s.st='loose';s._settleTo=null}
+  last=s;
+  if(playing){const k=nIn();const hit=(k===stopAt);if(hit||eachPause||k===0||k===N||(playing===1&&nextIdx()<0)||(playing===-1&&lastIdx()<0)){playing=0;if(hit)toast('Parou no passo '+k+', como você pediu.')}}
   ui()}
+function needTool(s){const t=TOOLS[s.tool];toast(`Peça no lugar, mas solta. Pegue a ${t[1]} na caixa de ferramentas e clique na peça para apertar.`,6000);hl(s.tool)}
 function step(dt){if(!anim&&playing)startStep(playing);
-  if(anim){const dur=(anim.s.mount?1.9:BASE)/speed;anim.u+=anim.dir*dt/dur;
-    if(anim.dir>0&&anim.u>=1){anim.u=1;applyAnim();finishAnim()}else if(anim.dir<0&&anim.u<=0){anim.u=0;applyAnim();finishAnim()}else applyAnim()}}
+  if(anim){anim.u+=dt*speed/anim.dur;applyAnim();if(anim.u>=1)finishAnim()}}
 
 /* ---------- camera ---------- */
 const views={
  'Geral':(()=>{const c=(benchZ+3.5)/2,sp=1.6*Math.max(30,3.5-benchZ);return [[0,sp*1.05,c-sp*0.6],[0,-4,c]]})(),
+ 'Carretilha':[[9,7,-12],[0,0,0]],
  'Frente':[[0,3,-15],[0,0,0]],
  'Lado direito':[[16,2,0],[0,0,0]],
  'Lado esquerdo':[[-16,2,0],[0,0,0]],
  'Cima':[[0.01,20,0],[0,0,0]],
  'Traseira':[[3,6,15],[0,0,0]],
  'Seguir peça':null,'Cinema':null};
-let camMode='Geral',tween=null;
+let camMode='Carretilha',tween=null;
 function flyTo(pos,tgt,t=0.9){tween={p0:cam.position.clone(),t0:controls.target.clone(),p1:new T.Vector3(...pos),t1:new T.Vector3(...tgt),u:0,d:reduce?0.01:t}}
 function setCam(name){camMode=name;controls.autoRotate=name==='Cinema';controls.autoRotateSpeed=0.9;
-  if(views[name])flyTo(...views[name]);else{const s=anim?anim.s:S[Math.max(0,done-1)];focusOn(s,true)}
+  if(views[name])flyTo(...views[name]);else focusOn(anim?anim.s:last||S[0],true);
   [...$('cams').children].forEach(b=>b.classList.toggle('on',b.textContent===name))}
 function focusOn(s,force){if(!s||(camMode!=='Seguir peça'&&camMode!=='Cinema'))return;
-  let F;if(s.mount){F=new T.Vector3(0,0,0)}else F=finalWorld(s);
+  const F=s.mount?groups[s.g].position.clone():finalWorld(s);
   if(camMode==='Cinema'){tween={p0:cam.position.clone(),t0:controls.target.clone(),p1:cam.position.clone().sub(controls.target).setLength(13).add(F),t1:F,u:0,d:1.2};return}
-  const dir=s.mount?new T.Vector3(1,0.5,-1).normalize():s.a.clone().multiplyScalar(1).add(new T.Vector3(0,0.55,-0.6)).normalize();
-  const dist=s.mount?16:9;flyTo(F.clone().addScaledVector(dir,dist).toArray(),F.toArray(),1)}
+  const dir=s.mount?new T.Vector3(1,0.5,-1).normalize():s.a.clone().add(new T.Vector3(0,0.55,-0.6)).normalize();
+  flyTo(F.clone().addScaledVector(dir,s.mount?16:9).toArray(),F.toArray(),1)}
 Object.keys(views).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>setCam(n);$('cams').append(b)});
 function setProj(ortho){const old=cam;cam=ortho?camO:camP;cam.position.copy(old.position);cam.quaternion.copy(old.quaternion);controls.object=cam;
   if(ortho){camO.zoom=1;fitOrtho()}cam.updateProjectionMatrix();$('pPersp').classList.toggle('on',!ortho);$('pOrtho').classList.toggle('on',ortho)}
 function fitOrtho(){const d=camO.position.distanceTo(controls.target);const h=2*d*Math.tan(camP.fov*PI/360);const a=stage.clientWidth/stage.clientHeight;Object.assign(camO,{top:h/2,bottom:-h/2,left:-h*a/2,right:h*a/2});camO.updateProjectionMatrix()}
 $('pPersp').onclick=()=>setProj(false);$('pOrtho').onclick=()=>setProj(true);
 camP.position.set(...views['Geral'][0]);controls.target.set(...views['Geral'][1]);
+controls.minDistance=2;controls.maxDistance=140;controls.rotateSpeed=0.8;controls.zoomSpeed=1.1;
+controls.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
 
 /* ---------- UI ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const list=$('list');
-list.innerHTML=S.map((s,i)=>`<button data-i="${i}" class="${s.mount?'mnt':''}"><span>${i+1}</span><span>${s.t}</span><span>${s.n}</span></button>`).join('');
+list.innerHTML=S.map((s,i)=>`<button data-i="${i}" class="${s.mount?'mnt':''}"><span>${i+1}</span><span>${s.t}</span><span>${esc(s.n)}${s.needs.length?`<em>${s.needs.map(k=>TOOLS[k][0]).join(' · ')}</em>`:''}</span></button>`).join('');
 list.onclick=e=>{const b=e.target.closest('button');if(!b)return;playing=0;setInstant(+b.dataset.i+1)};
-$('stopAt').innerHTML='<option value="-1">Sem parada (até o fim)</option>'+S.map((s,i)=>`<option value="${i+1}">Passo ${i+1}: ${s.n}</option>`).join('');
+$('stopAt').innerHTML='<option value="-1">Sem parada (até o fim)</option>'+S.map((s,i)=>`<option value="${i+1}">Passo ${i+1}: ${esc(s.n)}</option>`).join('');
 $('stopAt').onchange=e=>stopAt=+e.target.value;
 $('each').onchange=e=>eachPause=e.target.checked;
-$('speed').oninput=e=>{speed=2**(+e.target.value);$('spd').textContent=(speed<1?speed.toFixed(2).replace(/0$/,''):speed.toFixed(speed%1?2:0).replace(/0$/,''))+'×'};
-$('play').onclick=()=>{if(playing===1){playing=0}else{if(done>=N)setInstant(0);playing=1}ui()};
-$('rev').onclick=()=>{if(playing===-1){playing=0}else{if(done<=0)setInstant(N);playing=-1}ui()};
+$('speed').oninput=e=>{speed=2**(+e.target.value);$('spd').textContent=(+speed.toFixed(2))+'×'};
+$('play').onclick=()=>{playing=playing===1?0:(nextIdx()<0?(setInstant(0),1):1);ui()};
+$('rev').onclick=()=>{playing=playing===-1?0:(lastIdx()<0?(setInstant(N),-1):-1);ui()};
 $('next').onclick=()=>{playing=0;startStep(1)};
 $('prev').onclick=()=>{playing=0;startStep(-1)};
 $('all0').onclick=()=>{playing=0;setInstant(0)};
 $('all1').onclick=()=>{playing=0;setInstant(N)};
-$('mAuto').onclick=()=>{manual=false;$('mAuto').classList.add('on');$('mMan').classList.remove('on')};
-$('mMan').onclick=()=>{manual=true;playing=0;$('mMan').classList.add('on');$('mAuto').classList.remove('on');toast('Clique na peça certa na bancada para montá-la. Clique na última peça montada para tirá-la.');ui()};
-let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',3600)}
+// tool tray + needed-tools list
+const tray=$('tray');
+tray.innerHTML=Object.keys(TOOLS).map(k=>`<button data-t="${k}" title="${TOOLS[k][1]}: ${TOOLS[k][2]}">${TOOLS[k][0]}</button>`).join('');
+tray.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.t;
+  if(!tool3d[k]){toast(`${TOOLS[k][1]}: ${TOOLS[k][2]}. Não precisa selecionar, é só de apoio.`);return}
+  activeTool=activeTool===k?null:k;ui();if(activeTool)toast(`${TOOLS[k][1]} na mão. Clique na peça solta para apertar.`)};
+$('tools').innerHTML=Object.keys(TOOLS).map(k=>{const st=S.map((s,i)=>s.needs.includes(k)?i+1:0).filter(Boolean);
+  return `<li data-t="${k}"><b>${TOOLS[k][1]}</b><span>${TOOLS[k][2]} · passo${st.length>1?'s':''} ${st.join(', ')}</span></li>`}).join('');
+let hlT;function hl(k){[...tray.children].forEach(b=>b.classList.toggle('pulse',b.dataset.t===k));clearTimeout(hlT);hlT=setTimeout(()=>[...tray.children].forEach(b=>b.classList.remove('pulse')),2500)}
+let toastT;function toast(t,ms=3600){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',ms)}
+const toolNames=s=>s&&s.needs.length?s.needs.map(k=>TOOLS[k][1]).join(', '):'só as mãos';
 let lastCur=-1;
 function ui(){
-  const cur=anim?anim.i:(done<N?done:N-1);
-  const s=anim?anim.s:(done>0?S[done-1]:null);
-  $('nowN').textContent=`Passo ${anim?anim.i+1:done} de ${N}`+(s?` · vídeo ${s.t}`:'');
+  const k=nIn(),s=anim?anim.s:last,nx=S.find(x=>!isIn(x)&&!(anim&&anim.kind!=='back'&&anim.kind!=='unmount'&&x===anim.s));
+  $('nowN').textContent=`${k} de ${N} montados`+(s?` · vídeo ${s.t}`:'');
   $('nowT').textContent=s?s.n:'Peças na bancada';
-  const nx=S[done];
-  $('nowD').textContent=s?s.d:(manual&&nx?'Próxima peça: '+nx.n:'Aperte Montar para começar.');
-  if(manual&&!anim&&nx&&s)$('nowD').textContent=s.d+' Próxima: '+nx.n+'.';
-  $('bar').firstChild.style.width=(done/N*100)+'%';
+  $('nowD').textContent=s?s.d:'Arraste uma peça até a carretilha, clique nela para encaixar sozinha, ou aperte Montar.';
+  $('nowX').textContent=nx?`Próxima: ${nx.n} · ferramentas: ${toolNames(nx)}`:'Carretilha completa.';
+  $('bar').firstChild.style.width=(k/N*100)+'%';
   $('play').textContent=playing===1?'Pausar':'Montar';$('rev').textContent=playing===-1?'Pausar':'Desmontar';
-  [...list.children].forEach((b,i)=>{b.classList.toggle('done',i<done);b.classList.toggle('cur',i===(anim?anim.i:done-1))});
-  const c=anim?anim.i:done-1;if(c!==lastCur&&c>=0){lastCur=c;list.children[c].scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+  const need=new Set([...(nx?nx.needs:[]),...(anim?anim.s.needs:[])]);
+  [...tray.children].forEach(b=>{b.classList.toggle('on',b.dataset.t===activeTool);b.classList.toggle('need',need.has(b.dataset.t))});
+  [...$('tools').children].forEach(li=>li.classList.toggle('need',need.has(li.dataset.t)));
+  renderer.domElement.style.cursor=activeTool?'crosshair':'';
+  [...list.children].forEach((b,i)=>{b.classList.toggle('done',isIn(S[i]));b.classList.toggle('cur',S[i]===(anim?anim.s:last))});
+  const c=S.indexOf(anim?anim.s:last);if(c!==lastCur&&c>=0){lastCur=c;{const it=list.children[c];list.scrollTo({top:it.offsetTop-list.offsetTop-list.clientHeight/2+it.offsetHeight/2,behavior:reduce?'auto':'smooth'})}}
 }
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
+  if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight'){$('next').click()}else if(e.key==='ArrowLeft'){$('prev').click()}else if(e.key==='Escape'){activeTool=null;ui()}});
 
-/* ---------- picking ---------- */
-const ray=new T.Raycaster(),ptr=new T.Vector2();let down=null;
+/* ---------- free interaction: pick, drag, snap, tighten ---------- */
+const ray=new T.Raycaster(),ptr=new T.Vector2(),cv=renderer.domElement;
 const pickables=()=>partsOnly.map(s=>s.obj);
-function pick(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);const h=ray.intersectObjects(pickables(),true)[0];return h?h.object.userData.step:null}
+function setPtr(e){const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam)}
+const pc=new T.Vector3(),pb=new T.Box3();
+function pickHit(e){setPtr(e);const hs=ray.intersectObjects(pickables(),true);const h=hs.find(h=>!h.object.userData.proxy)||hs[0];if(h)return{s:h.object.userData.step,p:h.point};
+  // thin or far parts: take the nearest part centre on screen, within 22px
+  const r=cv.getBoundingClientRect();let best=null,bd=22;
+  for(const s of partsOnly){pb.setFromObject(s.obj).getCenter(pc);const w=pc.clone().project(cam);if(w.z>1)continue;
+    const d=Math.hypot((w.x+1)/2*r.width+r.left-e.clientX,(1-w.y)/2*r.height+r.top-e.clientY);if(d<bd){bd=d;best={s,p:pc.clone()}}}
+  return best}
+const ghostMat=new T.MeshBasicMaterial({color:0x2f6bff,transparent:true,opacity:0.35,depthWrite:false});
+const ghost=new T.Group();scene.add(ghost);
+function showGhost(s){ghost.clear();if(!s)return;const g=new T.Group();s.obj.updateMatrixWorld(true);const inv=s.obj.matrixWorld.clone().invert();
+  s.obj.traverse(o=>{if(o.isMesh&&!o.userData.proxy){const m=new T.Mesh(o.geometry,ghostMat);m.matrixAutoUpdate=false;m.matrix.multiplyMatrices(inv,o.matrixWorld);g.add(m)}});
+  g.position.copy(finalWorld(s));g.quaternion.copy(s.fin.q);ghost.add(g)}
+const SNAP=1.1,SNAPG=1.8;
+let press=null,drag=null;
+const plane=new T.Plane(),hitV=new T.Vector3();
+stage.addEventListener('pointerdown',e=>{if(e.target!==cv||e.button!==0)return;const h=pickHit(e);
+  if(h&&!anim){controls.enabled=false;press={x:e.clientX,y:e.clientY,s:h.s,p:h.p.clone(),id:e.pointerId}}else press=null},true);
+addEventListener('pointermove',e=>{
+  if(press&&!drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)startDrag(press,e);
+  if(drag){moveDrag(e);return}
+  if(e.target===cv)hover(e)});
+addEventListener('pointerup',e=>{const p=press;press=null;
+  if(drag){endDrag();controls.enabled=true;return}
+  controls.enabled=true;
+  if(p&&e.target===cv)clickPart(p.s)});
+function startDrag(p,e){const s=p.s;playing=0;
+  const whole=s.g!=='F'&&s.st==='in'&&(!mounted[s.g]||groupBase[s.g]===s);
+  const n=cam.getWorldDirection(new T.Vector3());
+  if(whole){const G=groups[s.g];mounted[s.g]=false;const a=s.obj.getWorldPosition(new T.Vector3()).sub(G.position);
+    plane.setFromNormalAndCoplanarPoint(n,a);drag={group:s.g,a,tgt:a.clone()};toast('Leve o conjunto até a armação para encaixar.')}
+  else{scene.attach(s.obj);s.st='loose';const F=finalWorld(s),off=s.obj.position.clone().sub(p.p);plane.setFromNormalAndCoplanarPoint(n,F.clone().sub(off));drag={s,off,tgt:F};showGhost(s)}
+  cv.style.cursor='grabbing';moveDrag(e);ui()}
+const sv=new T.Vector3(),sw=new T.Vector3();
+function pxDist(a,b){sv.copy(a).project(cam);sw.copy(b).project(cam);return Math.hypot((sv.x-sw.x)*cv.clientWidth/2,(sv.y-sw.y)*cv.clientHeight/2)}
+function near(pos,tgt,r){return pos.distanceTo(tgt)<r||pxDist(pos,tgt)<34}
+function moveDrag(e){setPtr(e);if(!ray.ray.intersectPlane(plane,hitV))return;
+  if(drag.group){const np=hitV.clone().sub(drag.a);groups[drag.group].position.copy(np);drag.ok=near(hitV,drag.tgt,SNAPG);frameMeshes.forEach(o=>o.material.emissive.setHex(drag.ok?0x0b3a9a:0));return}
+  const s=drag.s,np=hitV.clone().add(drag.off);np.y=Math.max(np.y,s.floorY);s.obj.position.copy(np);
+  drag.ok=near(np,drag.tgt,SNAP);ghostMat.color.setHex(drag.ok?0x22c55e:0x2f6bff)}
+function endDrag(){const d=drag;drag=null;cv.style.cursor='';ghost.clear();ghostMat.color.setHex(0x2f6bff);
+  frameMeshes.forEach(o=>o.material.emissive.setHex(0));
+  if(d.group){if(d.ok)begin('mount',mountStep[d.group],{dur:0.35});else{last=mountStep[d.group];ui()}return}
+  const s=d.s,F=finalWorld(s);
+  if(d.ok){if(s.tool){s._settleTo='wait';begin('settle',s,{dur:0.3,to:waitWorld(s)})}else{s._settleTo='in';begin('settle',s,{dur:0.35,to:F});anim.spin=!!s.spin}
+    if(S.indexOf(s)!==nextIdx()&&!s.tool)toast(`Encaixou. No vídeo esta peça é o passo ${S.indexOf(s)+1}.`)}
+  else{s._settleTo='loose';const to=s.obj.position.clone();to.y=s.floorY;begin('settle',s,{dur:0.35,to})}}
+function clickPart(s){if(anim)return;
+  if(activeTool){if(s.st!=='wait'){toast(s.st==='in'?'Essa peça já está apertada.':'Primeiro coloque a peça no lugar.');return}
+    if(activeTool!==s.tool){toast(`Ferramenta errada. Essa peça pede ${TOOLS[s.tool][1]}.`);hl(s.tool);return}
+    begin('tight',s);return}
+  if(s.st==='wait'){needTool(s);return}
+  if(s.st==='in'){toast('Arraste a peça para tirá-la do lugar.');return}
+  s._toWait=!!s.tool;begin('fly',s,{toWait:!!s.tool})}
 let hovT=0;
-renderer.domElement.addEventListener('pointermove',e=>{const now=performance.now();if(now-hovT<50)return;hovT=now;const s=pick(e);const tip=$('tip');
-  if(s){const r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=`${S.indexOf(s)+1}. ${s.n}`;renderer.domElement.style.cursor=manual?'pointer':'default'}else{tip.style.display='none';renderer.domElement.style.cursor='grab'}});
-renderer.domElement.addEventListener('pointerleave',()=>$('tip').style.display='none');
-renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;if(!manual||anim)return;
-  const s=pick(e);if(!s)return;const i=S.indexOf(s);const nx=S[done];
-  if(i===done-1){startStep(-1);return}
-  if(nx&&nx.mount&&s.g===nx.g&&i<done){startStep(1);return}
-  if(i===done){startStep(1);return}
-  if(i<done){toast('Essa peça já está montada. Para tirar, clique na última montada: '+S[done-1].n+'.');return}
-  toast('Ainda não. A próxima é: '+(nx?nx.n:'nenhuma')+(nx&&nx.mount?' (clique numa peça desse conjunto).':'.'));
-  const o=s.obj,base=o.position.clone();let k=0;const sh=()=>{k++;o.position.x=base.x+Math.sin(k*1.4)*0.12*(1-k/16);if(k<16)requestAnimationFrame(sh);else o.position.copy(base)};sh()});
+function hover(e){const now=performance.now();if(now-hovT<60)return;hovT=now;const h=pickHit(e),tip=$('tip');
+  if(h){const s=h.s,r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';
+    const st={park:'na bancada',loose:'solta',wait:'precisa apertar',in:'montada'}[s.st];
+    tip.textContent=`${S.indexOf(s)+1}. ${s.n} · ${st}`+(s.needs.length?` · ${s.needs.map(k=>TOOLS[k][0]).join(', ')}`:'');if(!activeTool)cv.style.cursor='grab'}
+  else{tip.style.display='none';if(!activeTool)cv.style.cursor=''}}
+cv.addEventListener('pointerleave',()=>$('tip').style.display='none');
+cv.addEventListener('dblclick',e=>{const h=pickHit(e);if(h)flyTo(cam.position.clone().sub(controls.target).setLength(8).add(h.p).toArray(),h.p.toArray(),0.7)});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();if(cam===camO)fitOrtho()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
-let last=performance.now();
-function frameLoop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+let lastT=performance.now();
+function frameLoop(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
   step(dt);
   if(tween){tween.u=Math.min(1,tween.u+dt/tween.d);const v=ease(tween.u);cam.position.lerpVectors(tween.p0,tween.p1,v);controls.target.lerpVectors(tween.t0,tween.t1,v);if(tween.u>=1)tween=null}
-  if(camMode==='Cinema'&&anim&&!anim.s.mount&&!tween){tmp.copy(anim.s.obj.position);controls.target.lerp(tmp,0.04)}
+  if(camMode==='Cinema'&&anim&&anim.s.obj&&!tween){controls.target.lerp(anim.s.obj.position,0.04)}
   controls.update();renderer.render(scene,cam);requestAnimationFrame(frameLoop)}
-setInstant(0);requestAnimationFrame(frameLoop);
-window.__reel={S,setInstant,get done(){return done}};
+setInstant(0);setCam('Geral');requestAnimationFrame(frameLoop);
+window.__reel={S,setInstant,get done(){return nIn()},begin,clickPart,get anim(){return anim},get cam(){return cam},set tool(k){activeTool=k}};
 }
 </script>
 </body>
