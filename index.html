@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carretilha Marine Caster 400 em 3D</title>
+<meta name="claude:search" content="Modelo 3D interativo de uma carretilha de pesca grande (Marine Sports Caster 400) com montagem e desmontagem animadas, peça por peça, na ordem de um vídeo de montagem. Tem controle de velocidade, pausa, parada em um passo escolhido, montagem manual clicando nas peças e câmeras prontas (frente, lados, seguir peça, cinema) em perspectiva ou ortográfica. Visual azul anodizado, cromado e latão sobre uma bancada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#101318);--panel:light-dark(#ffffff,#171b22);--ink:light-dark(#0f1520,#e9eef5);--mute:light-dark(#5a6576,#98a3b3);--line:light-dark(#d6dce4,#2a313c);--blue:#1d55e0;--blue2:light-dark(#e3ebff,#1a2a4d);--acc:#e8b33a;--scene:light-dark(#c9d1da,#151a21);--floor:light-dark(#aeb8c3,#222933)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh}
+#stage{position:relative;overflow:hidden;background:var(--scene)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;left:16px;top:14px;right:16px;pointer-events:none}
+#hud h1{font-size:clamp(22px,3vw,34px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+#hud p{margin:4px 0 0;color:var(--mute);font-size:14px}
+#now{position:absolute;left:16px;bottom:16px;right:16px;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px #0003}
+#now b{display:block;font-size:19px;line-height:1.2}
+#now small{color:var(--mute);font-size:13px}
+#now .d{font-size:14px;margin-top:4px}
+#bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+#tip{position:absolute;pointer-events:none;background:#0d1117e6;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;display:none;white-space:nowrap}
+#msg{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:var(--acc);color:#1a1300;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;display:none;max-width:90%;text-align:center}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button.big{flex:1 1 120px;font-weight:600}
+#play{background:var(--blue);color:#fff;border-color:var(--blue)}
+#rev{background:var(--blue2)}
+select{width:100%;font-size:16px}
+label{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px}
+input[type=range]{flex:1;accent-color:var(--blue);height:36px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+#spd{font-variant-numeric:tabular-nums;width:3.5em;text-align:right;font-weight:600}
+#list{overflow-y:auto;flex:1;padding:6px 8px 16px}
+#list button{display:grid;grid-template-columns:2.2em 3.2em minmax(0,1fr);gap:6px;align-items:center;width:100%;text-align:left;border:0;border-radius:8px;min-height:38px;background:none;font-size:14px;padding:4px 8px}
+#list button span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}
+#list button span:nth-child(2){color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+#list button.done span:last-child{color:var(--ink)}
+#list button:not(.done) span:last-child{color:var(--mute)}
+#list button.cur{background:var(--blue2);outline:2px solid var(--blue)}
+#list button.mnt span:last-child{font-weight:600}
+.note{font-size:12.5px;color:var(--mute);padding:8px 16px 0;margin:0}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#list{max-height:60vh}#now{padding:10px 12px}#now b{font-size:16px}}
+@media(max-width:600px){#now .d{display:none}#hud p{display:none}}
+@media(prefers-reduced-motion:reduce){#bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="loading">Carregando o modelo 3D…</div>
+    <div id="hud"><h1>Carretilha Marine Caster 400</h1><p>Montagem completa, na ordem do vídeo · arraste para girar, role para aproximar</p></div>
+    <div id="msg"></div>
+    <div id="now"><small id="nowN">Passo 0 de 0</small><b id="nowT">Peças na bancada</b><div class="d" id="nowD">Aperte Montar para começar.</div><div id="bar"><i></i></div></div>
+    <div id="tip"></div>
+  </div>
+  <aside>
+    <div class="sec">
+      <h2>Montagem</h2>
+      <div class="row">
+        <button id="play" class="big">Montar</button>
+        <button id="rev" class="big">Desmontar</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="prev" title="Voltar uma peça">Peça anterior</button>
+        <button id="next" title="Avançar uma peça">Próxima peça</button>
+        <button id="all0" title="Tudo na bancada">Desmontado</button>
+        <button id="all1" title="Tudo montado">Montado</button>
+      </div>
+      <label style="margin-top:8px">Velocidade <input id="speed" type="range" min="-2" max="2" step="0.25" value="0"><span id="spd">1×</span></label>
+      <label>Parar no passo</label>
+      <select id="stopAt"></select>
+      <label><input type="checkbox" id="each"> Pausar depois de cada peça</label>
+    </div>
+    <div class="sec">
+      <h2>Modo</h2>
+      <div class="row">
+        <button id="mAuto" class="on">Automático</button>
+        <button id="mMan">Manual: clicar nas peças</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Câmera</h2>
+      <div class="row" id="cams"></div>
+      <div class="row" style="margin-top:6px">
+        <button id="pPersp" class="on">Perspectiva</button>
+        <button id="pOrtho">Ortográfica</button>
+      </div>
+    </div>
+    <p class="note">Ordem e peças tiradas do vídeo “Montando uma Carretilha Marine Sports Caster 400-3bi”. Os tempos indicam onde cada peça aparece. Clique num passo para pular até ele.</p>
+    <div id="list"></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('loading').textContent='Não foi possível carregar a biblioteca 3D. Verifique a conexão e recarregue.';throw new Error('three missing')}
+const T=THREE, PI=Math.PI;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- renderer / scene ---------- */
+const stage=$('stage');
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=0.92;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+$('loading').remove();
+const scene=new T.Scene();
+const pmrem=new T.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new T.RoomEnvironment(),0.04).texture;
+const camP=new T.PerspectiveCamera(38,1,0.1,400);
+const camO=new T.OrthographicCamera(-10,10,10,-10,-200,400);
+let cam=camP;
+const controls=new T.OrbitControls(camP,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.08;
+const key=new T.DirectionalLight(0xffffff,1.6);key.position.set(8,18,-10);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:60});key.shadow.bias=-0.0004;
+scene.add(key,new T.HemisphereLight(0xffffff,0x334455,0.5));
+const FLOOR=-4.62;
+const floorMat=new T.MeshStandardMaterial({roughness:0.95,metalness:0});
+const floor=new T.Mesh(new T.PlaneGeometry(140,140),floorMat);floor.rotation.x=-PI/2;floor.position.y=FLOOR;floor.receiveShadow=true;scene.add(floor);
+// light-dark() resolves only on elements, so read the colours from a probe
+function themeProbe(){const p=document.createElement('i');p.style.cssText='position:absolute;visibility:hidden;color:var(--scene);background:var(--floor)';document.body.append(p);const s=getComputedStyle(p);scene.background=new T.Color(s.color);floorMat.color.set(s.backgroundColor);p.remove()}
+themeProbe();
+new MutationObserver(themeProbe).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeProbe);
+
+/* ---------- textures ---------- */
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t}
+const lineTex=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#6f8f2c';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){g.fillStyle=y%6?'#7fa23a':'#5d7a22';g.fillRect(0,y,w,1.4)}});
+lineTex.wrapS=lineTex.wrapT=T.RepeatWrapping;lineTex.repeat.set(1,6);
+const carbonTex=canvasTex(64,64,(g)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#3a3d43':'#1d1f23';g.fillRect(i*8,j*8,8,8)}});
+carbonTex.wrapS=carbonTex.wrapT=T.RepeatWrapping;carbonTex.repeat.set(3,3);
+const wormTex=canvasTex(256,32,(g,w,h)=>{g.fillStyle='#c9ced5';g.fillRect(0,0,w,h);g.strokeStyle='#6c737d';g.lineWidth=3;for(let x=-40;x<w+40;x+=14){g.beginPath();g.moveTo(x,0);g.lineTo(x+20,h);g.stroke();g.beginPath();g.moveTo(x+20,0);g.lineTo(x,h);g.stroke()}});
+wormTex.wrapS=wormTex.wrapT=T.RepeatWrapping;wormTex.repeat.set(6,1);
+function plateTex(lines){return canvasTex(1024,1024,(g,w)=>{const c=w/2;g.fillStyle='#1d55e0';g.fillRect(0,0,w,w);
+  const gr=g.createRadialGradient(c*0.7,c*0.6,40,c,c,c);gr.addColorStop(0,'#3d74f2');gr.addColorStop(1,'#123aa8');g.fillStyle=gr;g.fillRect(0,0,w,w);
+  for(let r=40;r<c;r+=6){g.strokeStyle=r%12?'#ffffff08':'#00000010';g.beginPath();g.arc(c,c,r,0,2*PI);g.stroke()}
+  g.fillStyle='#f2f5fa';g.textAlign='center';
+  for(const [txt,y,sz,wt] of lines){g.font=`${wt||700} ${sz}px Archivo, Arial, sans-serif`;g.fillText(txt,c,y)}})}
+const texR=plateTex([['MARINE SPORTS',300,56,600],['CASTER 400',420,120,800],['5.3:1  GEAR RATIO',800,52,600],['3 BB + 1 RB',870,52,600]]);
+const texL=plateTex([['Caster',470,150,800],['HIGH ENDURANCE REEL',560,54,600]]);
+const medTex=canvasTex(256,256,(g,w)=>{g.fillStyle='#111';g.fillRect(0,0,w,w);g.fillStyle='#e0b542';g.beginPath();g.arc(128,128,92,0,2*PI);g.fill();g.fillStyle='#111';g.font='800 64px Archivo, Arial';g.textAlign='center';g.fillText('MS',128,150)});
+
+/* ---------- materials ---------- */
+const P=(o)=>new T.MeshPhysicalMaterial(o);
+const M={
+ blue:P({color:0x1d55e0,metalness:0.85,roughness:0.28,clearcoat:0.7,clearcoatRoughness:0.2}),
+ chrome:P({color:0xdde2e8,metalness:1,roughness:0.14}),
+ steel:P({color:0xa3abb5,metalness:1,roughness:0.32}),
+ brass:P({color:0xd2a84e,metalness:1,roughness:0.26}),
+ copper:P({color:0xc77b45,metalness:1,roughness:0.3}),
+ gold:P({color:0xe4bb5c,metalness:0.95,roughness:0.22,clearcoat:0.5}),
+ white:P({color:0xf1efe8,metalness:0,roughness:0.45}),
+ black:P({color:0x0b0c0e,metalness:0,roughness:0.55,envMapIntensity:0.3}),
+ blackGloss:P({color:0x0c0d0f,metalness:0.2,roughness:0.3,clearcoat:0.8,envMapIntensity:0.4}),
+ carbon:P({color:0xffffff,map:carbonTex,metalness:0.3,roughness:0.5}),
+ line:P({color:0xffffff,map:lineTex,roughness:0.85}),
+ worm:P({color:0xffffff,map:wormTex,metalness:0.9,roughness:0.3}),
+ labelR:P({color:0xffffff,map:texR,metalness:0.7,roughness:0.3,clearcoat:0.7}),
+ labelL:P({color:0xffffff,map:texL,metalness:0.7,roughness:0.3,clearcoat:0.7}),
+ med:P({color:0xffffff,map:medTex,metalness:0.6,roughness:0.3}),
+};
+
+/* ---------- geometry helpers (all axes along X) ---------- */
+const axX=g=>g.rotateZ(-PI/2);
+const exX=g=>g.rotateY(PI/2);
+function mk(geo,mat,x=0,y=0,z=0){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m}
+function cyl(r,len,mat,x=0,y=0,z=0,seg=48,rTop){return mk(axX(new T.CylinderGeometry(rTop??r,r,len,seg)),mat,x,y,z)}
+function cylY(r,len,mat,x=0,y=0,z=0,seg=32){return mk(new T.CylinderGeometry(r,r,len,seg),mat,x,y,z)}
+function ext(shape,len,mat,x=0,y=0,z=0,bevel=0){const g=new T.ExtrudeGeometry(shape,{depth:len,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3,curveSegments:48});g.translate(0,0,-len/2);exX(g);return mk(g,mat,x,y,z)}
+function circ(r){const s=new T.Shape();s.absarc(0,0,r,0,2*PI,false);return s}
+function hole(s,r,x=0,y=0){const h=new T.Path();h.absarc(x,y,r,0,2*PI,true);s.holes.push(h);return s}
+function ring(rO,rI,len,mat,x=0,y=0,z=0){return ext(hole(circ(rO),rI),len,mat,x,y,z)}
+function gearShape(r,n,depth,saw){const s=new T.Shape();const st=2*PI/n;const rr=r-depth;for(let k=0;k<n;k++){const a=k*st;const pts=saw?[[rr,a],[r,a+0.85*st],[rr,a+0.9*st]]:[[rr,a],[r,a+0.22*st],[r,a+0.5*st],[rr,a+0.72*st]];pts.forEach(([R,A],i)=>{const x=R*Math.cos(A),y=R*Math.sin(A);(k===0&&i===0)?s.moveTo(x,y):s.lineTo(x,y)})}s.closePath();return s}
+function gear(r,n,depth,len,mat,holeR,saw,x=0,y=0,z=0){const s=gearShape(r,n,depth,saw);if(holeR)hole(s,holeR);return ext(s,len,mat,x,y,z)}
+function lath(pts,mat,dir=1,x=0,y=0,z=0,seg=72){const g=new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),seg);g.rotateZ(dir>0?-PI/2:PI/2);return mk(g,mat,x,y,z)}
+class Helix extends T.Curve{constructor(r,len,n){super();this.r=r;this.len=len;this.n=n}getPoint(t,o=new T.Vector3()){const a=t*this.n*2*PI;return o.set(t*this.len-this.len/2,this.r*Math.cos(a),this.r*Math.sin(a))}}
+function spring(r,len,n,wire,mat,x,y,z){return mk(new T.TubeGeometry(new Helix(r,len,n),n*24,wire,8),mat,x,y,z)}
+function grp(x,y,z,...kids){const g=new T.Group();g.position.set(x,y,z);kids.forEach(k=>g.add(k));return g}
+function screwX(x,y,z,dir=1,r=0.13,mat=M.chrome){// head facing +x (dir 1) or -x
+  const head=lath([[0,0],[r,0],[r,0.05],[r*0.8,0.09],[0,0.1]],mat,dir,0,0,0,32);
+  const slot=mk(new T.BoxGeometry(0.03,r*1.9,0.035),M.black,dir*0.095,0,0);
+  const slot2=slot.clone();slot2.rotation.x=PI/2;
+  const shank=cyl(r*0.45,0.35,M.steel,-dir*0.175,0,0,16);
+  return grp(x,y,z,head,slot,slot2,shank)}
+const at=(r,a)=>[r*Math.sin(a),r*Math.cos(a)]; // -> [y,z]
+const DY=-1.6,DZ=0.9; // handle (drive) shaft axis
+const LW=[-1.75,-2.85]; // levelwind axis [y,z]
+
+/* ---------- frame (base, always present) ---------- */
+const frame=new T.Group();scene.add(frame);
+for(const sx of [-1,1]){
+  frame.add(ring(3.35,2.95,0.3,M.chrome,sx*2.35,0,0));
+  frame.add(mk(new T.BoxGeometry(0.3,0.9,0.9),M.chrome,sx*2.35,LW[0],LW[1]));
+  frame.add(mk(new T.BoxGeometry(0.3,0.5,0.6),M.chrome,sx*2.35,0.35,-3.05));
+}
+for(const [y,z] of [[2.05,2.45],[-2.3,2.3]]){frame.add(cyl(0.14,4.7,M.chrome,0,y,z));frame.add(cyl(0.07,6.8,M.steel,0,y,z,16))}
+frame.add(cyl(0.12,4.7,M.chrome,0,0.35,-3.05));
+frame.add(mk(new T.BoxGeometry(4.7,0.35,1.2),M.chrome,0,-3.35,0.2));
+frame.add(mk(new T.BoxGeometry(0.9,0.8,1.1),M.chrome,0,-3.9,0.2));
+frame.add(mk(new T.BoxGeometry(1.05,0.16,6.2),M.chrome,0,-4.4,0.2));
+frame.traverse(o=>o.userData.frame=true);
+
+/* ---------- sub-assemblies that are built off the reel and then mounted ---------- */
+const groups={RS:new T.Group(),SP:new T.Group(),LS:new T.Group()};
+const offs={RS:new T.Vector3(7.2,0,0),SP:new T.Vector3(-8.5,0,0),LS:new T.Vector3(-7.5,0,0)};
+for(const k in groups){scene.add(groups[k])}
+const F=frame;
+
+/* ---------- the steps, in video order ---------- */
+const S=[];
+const part=(t,n,g,a,d,build,spin)=>S.push({t,n,g,a:new T.Vector3(...a).normalize(),d,build,spin});
+const mount=(t,n,g,d)=>S.push({t,n,g,mount:true,d});
+const R=[1,0,0],L=[-1,0,0];
+
+// Right side plate (set plate) – built on the bench
+part('0:46','Placa de suporte direita','RS',R,'Base de alumínio do lado da manivela, com bucha central e pinos de fixação.',()=>{
+  const g=grp(2.75,0,0,cyl(3.0,0.14,M.steel),cyl(0.45,0.3,M.brass,0.2,0,0),cyl(0.16,0.5,M.steel,0.3,DY,DZ,24));
+  for(const a of [1.9,4.35]){const [y,z]=at(2.6,a);g.add(cyl(0.16,1.2,M.brass,0.65,y,z,20))}
+  g.add(cyl(0.07,0.35,M.brass,0.2,-2.0,-1.2,12));return g});
+part('0:51','Coluna-guia de latão 1','RS',R,'Encaixada por cima no pino da placa. Guia do garfo do pinhão.',()=>cyl(0.11,0.95,M.brass,3.3,1.15,-0.1,20));
+part('0:58','Coluna-guia de latão 2','RS',R,'Segunda coluna-guia, do lado oposto.',()=>cyl(0.11,0.95,M.brass,3.3,-1.15,-0.1,20));
+part('1:16','Parafuso da bucha 1','RS',R,'Prende o colar de latão central. Aperto no sentido horário.',()=>screwX(2.9,0.62,0.35,1,0.09),'x');
+part('1:23','Parafuso da bucha 2','RS',R,'Segundo parafuso do colar central.',()=>screwX(2.9,-0.62,-0.35,1,0.09),'x');
+part('1:34','Arruela de cobre','RS',R,'Arruela pequena colocada com pinça no pino inferior.',()=>ring(0.14,0.07,0.04,M.copper,2.85,-2.0,-1.2));
+part('1:39','Lingueta de retenção','RS',R,'Chapa de aço estampada assentada sobre a arruela de cobre.',()=>{const s=new T.Shape();s.moveTo(-0.15,-0.2);s.lineTo(0.15,-0.2);s.lineTo(0.12,1.0);s.lineTo(-0.12,1.0);s.closePath();const m=ext(s,0.04,M.steel,2.89,-2.0,-1.2);m.rotation.x=0.9;return m});
+part('1:43','Parafuso da lingueta','RS',R,'Parafuso de cabeça chata ao lado do pino da lingueta.',()=>screwX(2.92,-1.45,-1.75,1,0.09),'x');
+part('1:56','Came da embreagem e botão do polegar','RS',R,'Conjunto de chapa estampada com o botão preto de desengate.',()=>{
+  const g=grp(2.92,0,0,ring(0.95,0.6,0.06,M.steel));
+  g.add(mk(new T.BoxGeometry(0.06,1.9,0.35),M.steel,0,1.6,0.55));
+  const arm=mk(new T.BoxGeometry(2.1,0.08,0.4),M.steel,-1.05,2.5,0.95);g.add(arm);
+  const btn=mk(new T.BoxGeometry(2.2,0.32,0.95),M.blackGloss,-1.9,2.72,1.0);btn.rotation.x=-0.35;g.add(btn);return g});
+part('2:17','Eixo de latão da manivela','RS',R,'Luva de latão com rosca e faces planas. Desliza até o fundo do pino central.',()=>cyl(0.2,2.95,M.brass,4.3,DY,DZ,32));
+part('2:20','Catraca anti-reverso','RS',R,'Dentes virados no sentido anti-horário, entra nas faces planas do eixo.',()=>gear(0.78,14,0.14,0.08,M.steel,0.2,true,3.0,DY,DZ));
+part('2:26','Arruela pequena do came','RS',R,'Arruela fina colocada com pinça no pino do came.',()=>ring(0.15,0.06,0.03,M.steel,2.97,-0.45,-1.0));
+part('2:47','Engrenagem principal (coroa)','RS',R,'Coroa de latão com dentes inclinados. Desce pelo eixo até engrenar.',()=>{const g=gear(1.48,44,0.1,0.26,M.brass,0.22,false,3.2,DY,DZ);return g});
+part('2:56','Arruela de fricção de carbono','RS',R,'Disco de carbono dentro do rebaixo da coroa (freio de fricção).',()=>ring(0.62,0.22,0.04,M.carbon,3.36,DY,DZ));
+part('2:59','Arruela de pressão chaveada','RS',R,'Arruela de aço com furo chaveado, alinhada às faces planas do eixo.',()=>ring(0.62,0.21,0.06,M.steel,3.42,DY,DZ));
+part('3:18','Pinhão','RS',R,'Pinhão de latão com dentes helicoidais e canal central.',()=>{const g=grp(3.18,0,0,gear(0.36,12,0.07,0.32,M.brass,0.13,false),cyl(0.25,0.2,M.brass,0.27,0,0,24));return g});
+part('3:24','Garfo do pinhão','RS',R,'Garfo plástico branco que entra nas duas colunas-guia e segura o pinhão.',()=>{const s=new T.Shape();s.moveTo(-0.28,-1.42);s.lineTo(0.28,-1.42);s.lineTo(0.28,1.42);s.lineTo(-0.28,1.42);s.closePath();hole(s,0.12,0,1.15);hole(s,0.12,0,-1.15);hole(s,0.22,0,0);const m=ext(s,0.16,M.white,3.46,0,0);m.position.z=-0.1;return m});
+part('3:39','Mola do garfo 1','RS',R,'Mola fina que desce pela coluna-guia de baixo.',()=>spring(0.14,0.34,6,0.022,M.steel,3.72,-1.15,-0.1));
+part('3:44','Mola do garfo 2','RS',R,'Mola da coluna-guia de cima.',()=>spring(0.14,0.34,6,0.022,M.steel,3.72,1.15,-0.1));
+part('3:51','Colar interno do rolamento','RS',R,'Cilindro de aço escalonado que desliza pelo eixo da manivela.',()=>grp(3.72,DY,DZ,cyl(0.3,0.36,M.chrome,0,0,0,32),cyl(0.36,0.08,M.chrome,-0.16,0,0,32)));
+part('4:29','Rolamento anti-reverso de roletes','RS',R,'Rolamento de agulhas pressionado na sede da tampa, por fora.',()=>grp(4.16,DY,DZ,ring(0.44,0.31,0.3,M.steel),ring(0.38,0.32,0.31,M.black)));
+part('4:38','Tampa lateral direita','RS',R,'Tampa azul anodizada com a marca CASTER 400. Encaixa rente sobre as engrenagens.',()=>{
+  const g=grp(2.65,0,0,lath([[3.05,0],[3.3,0],[3.32,0.55],[3.24,1.05],[3.0,1.32],[2.6,1.45],[0,1.46]],M.blue,1));
+  const lbl=mk(new T.CircleGeometry(2.58,72).rotateY(PI/2),M.labelR,1.465,0,0);lbl.castShadow=false;g.add(lbl);
+  g.add(cyl(0.55,0.45,M.blue,1.55,DY,DZ,40),cyl(0.5,0.25,M.chrome,1.48,0,0,40));return g});
+part('4:43','Parafuso da tampa 1','RS',R,'Parafuso de fenda, apertado no sentido horário.',()=>{const [y,z]=at(2.6,1.9);return screwX(4.1,y,z,1,0.14)},'x');
+part('4:48','Parafuso da tampa 2','RS',R,'Segundo parafuso de fenda da tampa.',()=>{const [y,z]=at(2.6,4.35);return screwX(4.1,y,z,1,0.14)},'x');
+
+// Levelwind (on the frame)
+part('5:06','Tubo-guia ranhurado','F',R,'Tubo cromado com rasgo longitudinal. Passa pela armação da direita para a esquerda.',()=>{const s=circ(0.27);hole(s,0.2);const m=ext(s,5.0,M.chrome,0,...LW);const slot=mk(new T.BoxGeometry(4.6,0.03,0.08),M.black,0,LW[0]-0.27,LW[1]);return grp(0,0,0,m,slot)});
+part('5:12','Carro do guia de linha','F',R,'Bloco cromado que corre no tubo, com o olhal em volta da barra superior.',()=>{
+  const g=grp(0.4,LW[0],LW[1],mk(new T.BoxGeometry(0.7,0.75,0.8),M.chrome));
+  for(const dx of [-0.22,0.22])g.add(cylY(0.05,2.0,M.chrome,dx,1.05,-0.15,12));
+  const eye=mk(new T.TorusGeometry(0.28,0.06,12,32).rotateY(PI/2),M.chrome,0,2.1,-0.2);g.add(eye);return g});
+part('5:20','Eixo sem-fim','F',L,'Eixo de aço com rosca dupla cruzada e engrenagem de acionamento na ponta.',()=>grp(0,...LW,cyl(0.15,5.9,M.worm,0,0,0,32),gear(0.5,16,0.08,0.18,M.white,0.15,false,-2.78,0,0)));
+part('5:24','Bucha plástica do sem-fim','F',R,'Bucha branca empurrada na ponta do eixo, contra a armação.',()=>ring(0.24,0.15,0.16,M.white,2.6,...LW));
+part('5:36','Calço de aço','F',R,'Arruela fina de aço posta com pinça na ponta do eixo.',()=>ring(0.2,0.12,0.03,M.steel,2.72,...LW));
+part('5:41','Calço de latão','F',R,'Arruela fina de latão sobre o calço de aço.',()=>ring(0.2,0.12,0.03,M.brass,2.76,...LW));
+part('5:48','Presilha E','F',[0,1,0],'Presilha de aço mola encaixada no canal da ponta do eixo.',()=>mk(new T.TorusGeometry(0.17,0.035,8,24,PI*1.5).rotateY(PI/2).rotateX(PI*0.25),M.steel,2.82,...LW));
+part('6:00','Apoio de polegar','F',[0,1,0],'Chapa curva com almofada preta, encaixada na frente, em cima da armação.',()=>{
+  const th=Math.atan2(-0.75,-0.66);const g=new T.Group();
+  const a=mk(axX(new T.CylinderGeometry(3.42,3.42,3.9,48,1,true,th-0.26,0.52)),M.chrome);a.material=M.chrome.clone();a.material.side=T.DoubleSide;
+  const b=mk(axX(new T.CylinderGeometry(3.47,3.47,3.0,48,1,true,th-0.19,0.38)),M.black);b.material=M.black.clone();b.material.side=T.DoubleSide;
+  g.add(a,b);return g});
+part('6:11','Tampa do pino-guia','F',[0,-1,0],'Tampa rosqueada embaixo do carro, lubrificada e apertada à mão.',()=>grp(0.4,LW[0]-0.58,LW[1],cylY(0.22,0.32,M.chrome,0,0,0,24),cylY(0.15,0.1,M.chrome,0,-0.2,0,24)),'y');
+
+mount('6:26','Encaixar o lado direito na armação','RS','O conjunto da manivela inteiro entra nos pinos da armação.');
+part('6:34','Parafuso recartilhado 1','RS',R,'Prende o lado direito à armação, aperto à mão.',()=>{const [y,z]=at(3.08,0.6);return grp(3.4,y,z,gear(0.24,30,0.025,0.3,M.chrome,0,false),cyl(0.08,0.5,M.steel,-0.35,0,0,12))},'x');
+part('6:38','Parafuso recartilhado 2','RS',R,'Segundo parafuso recartilhado.',()=>{const [y,z]=at(3.08,3.3);return grp(3.4,y,z,gear(0.24,30,0.025,0.3,M.chrome,0,false),cyl(0.08,0.5,M.steel,-0.35,0,0,12))},'x');
+
+// Spool
+part('6:50','Carretel com linha','SP',L,'Carretel dourado de alumínio com linha verde, eixo de aço e engrenagem branca.',()=>{
+  const g=new T.Group();
+  g.add(lath([[0.15,-2.15],[2.75,-2.15],[2.78,-2.08],[2.75,-2.02],[1.55,-1.95],[1.42,-1.82],[1.42,1.82],[1.55,1.95],[2.75,2.02],[2.78,2.08],[2.75,2.15],[0.15,2.15]],M.gold,1));
+  g.add(cyl(2.32,3.62,M.line,0,0,0,64));
+  g.add(cyl(0.12,6.3,M.steel,0.15,0,0,16));
+  g.add(gear(0.45,14,0.07,0.16,M.white,0.12,false,-2.38,0,0));
+  g.add(cyl(0.42,0.1,M.steel,-2.6,0,0,32));
+  for(const s of [-1,1])g.add(cylY(0.045,1.3,M.steel,-2.66,s*0.55,0,10));
+  return g});
+part('6:52','Sapata de freio 1','SP',[0,1,0],'Bloquinho branco do freio centrífugo, empurrado no pino.',()=>cylY(0.11,0.3,M.white,-2.66,0.95,0,16));
+part('6:55','Sapata de freio 2','SP',[0,-1,0],'Segunda sapata, no pino oposto.',()=>cylY(0.11,0.3,M.white,-2.66,-0.95,0,16));
+mount('6:59','Encaixar o carretel na armação','SP','O carretel entra pela esquerda até o eixo assentar no pinhão.');
+
+// Left side
+part('7:04','Placa esquerda com trava de clique','F',L,'Placa de aço semicircular com o cursor do clique.',()=>{const s=new T.Shape();s.absarc(0,0,2.1,-0.3,PI+0.3,false);s.closePath();hole(s,0.5);const g=grp(-2.72,0,0,ext(s,0.06,M.steel));g.children[0].rotation.x=PI/2;g.add(mk(new T.BoxGeometry(0.12,0.35,0.6),M.steel,-0.06,1.6,0.9));return g});
+part('7:08','Mola do clique','F',L,'Mola de arame fino encaixada com pinça no cursor.',()=>{const m=spring(0.08,0.9,8,0.015,M.steel,-2.82,1.75,0.3);m.rotation.y=PI/2;return m});
+part('7:37','Espaçador preto 1','F',L,'Bucha preta empurrada no pino traseiro superior.',()=>cyl(0.16,0.7,M.black,-2.9,2.05,2.45,20));
+part('7:40','Espaçador preto 2','F',L,'Bucha preta do pino traseiro inferior.',()=>cyl(0.16,0.7,M.black,-2.9,-2.3,2.3,20));
+part('7:44','Ponte triangular esquerda','LS',L,'Ponte de alumínio com bucha de latão no centro.',()=>{const s=new T.Shape();const p=[at(2.75,0.2),at(2.75,2.3),at(2.75,4.4)];s.moveTo(-p[0][1],p[0][0]);p.slice(1).forEach(q=>s.lineTo(-q[1],q[0]));s.closePath();hole(s,0.3);return grp(-3.25,0,0,ext(s,0.1,M.steel,0,0,0,0.12),cyl(0.32,0.25,M.brass,-0.12,0,0,24))});
+part('7:46','Engrenagem branca intermediária','LS',R,'Engrenagem plástica que liga o carretel ao sem-fim. Entra no pino da ponte.',()=>gear(0.82,22,0.09,0.16,M.white,0.1,false,-2.98,-0.75,-1.35));
+part('7:48','Alavanca de desengate','LS',R,'Braço de aço estampado com ponta em gancho.',()=>{const s=new T.Shape();s.moveTo(0,-0.12);s.lineTo(1.9,-0.1);s.lineTo(2.1,0.15);s.lineTo(1.8,0.12);s.lineTo(0,0.12);s.closePath();const m=ext(s,0.05,M.steel,-3.1,0.4,0.6);m.rotation.x=-0.9;return m});
+mount('8:36','Encaixar a ponte na armação','LS','A ponte com a engrenagem é alinhada aos 3 pinos e assentada na armação.');
+part('8:48','Tampa lateral esquerda','F',L,'Tampa azul anodizada com a inscrição Caster High Endurance Reel.',()=>{
+  const g=grp(-2.65,0,0,lath([[3.05,0],[3.3,0],[3.32,0.55],[3.24,1.05],[3.0,1.32],[2.6,1.45],[0,1.46]],M.blue,-1));
+  const lbl=mk(new T.CircleGeometry(2.58,72).rotateY(-PI/2),M.labelL,-1.465,0,0);lbl.castShadow=false;g.add(lbl);
+  g.add(cyl(0.5,0.25,M.chrome,-1.48,0,0,40));return g});
+part('8:54','Parafuso da tampa esquerda 1','F',L,'Parafuso Phillips, aperto no sentido horário.',()=>{const [y,z]=at(2.6,0.5);return screwX(-4.1,y,z,-1,0.14)},'x');
+part('9:04','Parafuso da tampa esquerda 2','F',L,'Segundo parafuso Phillips.',()=>{const [y,z]=at(2.6,2.6);return screwX(-4.1,y,z,-1,0.14)},'x');
+part('9:08','Parafuso da tampa esquerda 3','F',L,'Terceiro parafuso Phillips.',()=>{const [y,z]=at(2.6,4.7);return screwX(-4.1,y,z,-1,0.14)},'x');
+
+// Drag, star, handle
+part('9:19','Arruela de freio 1','RS',R,'Arruela fina de aço no eixo da manivela.',()=>ring(0.46,0.2,0.04,M.steel,4.92,DY,DZ));
+part('9:23','Arruela de freio 2','RS',R,'Segunda arruela fina, sobre a primeira.',()=>ring(0.46,0.2,0.04,M.steel,4.97,DY,DZ));
+part('9:29','Arruela de mola (curva)','RS',R,'Arruela curva tipo Belleville, com a face côncava para dentro.',()=>lath([[0.2,0],[0.46,0.07],[0.46,0.11],[0.2,0.04]],M.steel,1,5.0,DY,DZ,40));
+part('9:39','Estrela de fricção','RS',R,'Estrela azul de 5 pontas com luva de latão. Rosqueada até encostar nas arruelas.',()=>{
+  const s=new T.Shape();for(let k=0;k<10;k++){const r=k%2?0.62:1.08;const a=k*PI/5+PI/2;const x=r*Math.cos(a),y=r*Math.sin(a);k?s.lineTo(x,y):s.moveTo(x,y)}s.closePath();hole(s,0.22);
+  return grp(5.25,DY,DZ,ext(s,0.2,M.blue,0,0,0,0.05),cyl(0.32,0.34,M.brass,0.02,0,0,24))},'x');
+part('9:47','Mola do clique da manivela','RS',R,'Chapinha retangular com furo nas faces planas do eixo.',()=>{const s=new T.Shape();s.moveTo(-0.5,-0.25);s.lineTo(0.5,-0.25);s.lineTo(0.5,0.25);s.lineTo(-0.5,0.25);s.closePath();hole(s,0.2);return ext(s,0.04,M.steel,5.47,DY,DZ)});
+part('9:51','Manivela com duas manoplas','RS',R,'Braço azul com duas manoplas pretas, encaixado nas faces planas do eixo.',()=>{
+  const g=grp(5.6,DY,DZ);
+  const s=new T.Shape();s.moveTo(-2.2,-0.32);s.lineTo(2.2,-0.3);s.absarc(2.2,0,0.32,-PI/2,PI/2,false);s.lineTo(-2.2,0.32);s.absarc(-2.2,0,0.32,PI/2,PI*1.5,false);hole(s,0.2);
+  const arm=ext(s,0.14,M.blue,0,0,0,0.04);g.add(arm);g.add(cyl(0.55,0.2,M.blue,0,0,0,40));
+  for(const sz of [-1,1]){
+    const k=lath([[0,0],[0.36,0],[0.48,0.25],[0.5,0.7],[0.42,1.05],[0.25,1.18],[0,1.2]],M.black,1,0.1,0,sz*2.2,40);k.scale.set(1,0.75,1.25);g.add(k);
+    g.add(cyl(0.13,0.15,M.chrome,1.32,0,sz*2.2,20))}
+  g.rotation.x=-0.25;return g});
+part('9:53','Arruela da porca','RS',R,'Arruela fina posta com pinça sobre o braço.',()=>ring(0.3,0.15,0.03,M.steel,5.7,DY,DZ));
+part('9:59','Porca sextavada','RS',R,'Porca de latão: à mão e depois com chave, sentido horário.',()=>{const s=new T.Shape();for(let k=0;k<6;k++){const a=k*PI/3;k?s.lineTo(0.3*Math.cos(a),0.3*Math.sin(a)):s.moveTo(0.3,0)}s.closePath();hole(s,0.13);return ext(s,0.22,M.brass,5.83,DY,DZ)},'x');
+part('10:08','Parafuso trava da porca','RS',R,'Parafuso pequeno ao lado da porca que impede que ela solte.',()=>{const g=screwX(5.74,0,0,1,0.08);g.position.set(5.74,DY+0.12,DZ+0.5);return g},'x');
+part('10:14','Capa decorativa da porca','RS',R,'Capa preta oval com medalhão dourado sobre a porca.',()=>{const g=grp(6.02,DY,DZ);const c=lath([[0,0],[0.5,0],[0.5,0.12],[0.4,0.2],[0,0.22]],M.blackGloss,1,0,0,0,40);c.scale.set(1,0.75,1.25);g.add(c);const m=mk(new T.CircleGeometry(0.3,40).rotateY(PI/2),M.med,0.225,0,0);g.add(m);g.rotation.x=-0.25;return g});
+part('10:19','Parafuso da capa','RS',R,'Parafuso central Phillips que segura a capa.',()=>screwX(6.3,DY,DZ,1,0.06),'x');
+part('10:31','Calço preto do botão de tensão','RS',R,'Disco preto colocado dentro do botão de tensão.',()=>cyl(0.3,0.05,M.black,4.33,0,0,32));
+part('10:34','Calço branco de teflon','RS',R,'Disco branco de fricção sobre o calço preto, com uma gota de óleo.',()=>cyl(0.3,0.04,M.white,4.39,0,0,32));
+part('10:40','Botão de tensão do carretel','RS',R,'Botão cromado recartilhado, rosqueado no sentido horário até assentar.',()=>grp(4.55,0,0,gear(0.46,48,0.03,0.42,M.chrome,0,false),cyl(0.36,0.05,M.chrome,0.23,0,0,40)),'x');
+
+/* ---------- build parts, record final + parking positions ---------- */
+const partsOnly=S.filter(s=>!s.mount);
+for(const s of S){if(s.mount)continue;
+  s.obj=s.build();s.fin={p:s.obj.position.clone(),q:s.obj.quaternion.clone()};
+  s.obj.traverse(o=>{o.userData.step=s;if(o.isMesh){o.castShadow=true}});
+  s.group=s.g==='F'?frame:groups[s.g];
+  const b=new T.Box3().setFromObject(s.obj);const r=b.getSize(new T.Vector3()).length()/2;
+  if(r<0.45){const h=new T.Mesh(new T.SphereGeometry(0.45,8,6),new T.MeshBasicMaterial({visible:false}));h.position.copy(b.getCenter(new T.Vector3()).sub(s.obj.position).applyQuaternion(s.obj.quaternion.clone().invert()));h.userData.step=s;h.castShadow=false;s.obj.add(h)}
+}
+// shelf-pack parked parts on the bench, in front of the reel
+{let cx=-21,rowZ=-6.8,rowD=0;const W=21;
+ for(const s of partsOnly){const o=s.obj;o.position.set(0,0,0);o.quaternion.copy(s.fin.q);o.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(o);const sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());
+  const w=Math.max(sz.x,0.5)+0.55,d=Math.max(sz.z,0.5)+0.55;
+  if(cx+w>W){cx=-21;rowZ-=rowD;rowD=0}
+  s.park=new T.Vector3(cx+w/2-c.x,FLOOR-b.min.y+0.01,rowZ-d/2-c.z);cx+=w;rowD=Math.max(rowD,d);
+  o.position.copy(s.park);scene.add(o)}
+}
+const N=S.length;
+const benchZ=Math.min(...partsOnly.map(s=>s.park.z))-1;
+const mountIdx={};S.forEach((s,i)=>{if(s.mount)mountIdx[s.g]=i});
+
+/* ---------- state ---------- */
+let done=0,anim=null,playing=0,speed=1,stopAt=-1,eachPause=false,manual=false;
+const BASE=1.5;
+function setInstant(k){anim=null;done=k;
+  for(const g in groups)groups[g].position.copy(k>mountIdx[g]?new T.Vector3():offs[g]);
+  for(const s of partsOnly){const i=S.indexOf(s);
+    if(i<k){s.group.attach(s.obj);s.obj.position.copy(s.fin.p);s.obj.quaternion.copy(s.fin.q)}
+    else{scene.attach(s.obj);s.obj.position.copy(s.park);s.obj.quaternion.copy(s.fin.q)}}
+  ui()}
+const ease=u=>u<0.5?4*u*u*u:1-(-2*u+2)**3/2;
+function finalWorld(s){s.group.updateMatrixWorld(true);return s.group.localToWorld(s.fin.p.clone())}
+function startStep(dir){
+  if(anim)return false;
+  const i=dir>0?done:done-1;if(i<0||i>=N)return false;
+  const s=S[i];anim={i,dir,u:dir>0?0:1,s};
+  if(!s.mount){if(dir<0)scene.attach(s.obj);anim.F=finalWorld(s);anim.pre=anim.F.clone().addScaledVector(s.a,2.8);anim.P0=s.park.clone()}
+  focusOn(s);ui();return true}
+const tmp=new T.Vector3(),qs=new T.Quaternion();
+function applyAnim(){const {s,u}=anim;
+  if(s.mount){groups[s.g].position.copy(offs[s.g]).multiplyScalar(1-ease(u));return}
+  const o=s.obj;
+  if(u<0.6){const v=ease(u/0.6);const P0=anim.P0,P1=anim.pre;const lift=Math.max(P0.y,P1.y)+3.5;
+    // quadratic bezier with a lifted midpoint
+    const mx=(P0.x+P1.x)/2,mz=(P0.z+P1.z)/2;const a=(1-v)*(1-v),b=2*(1-v)*v,c=v*v;
+    o.position.set(a*P0.x+b*mx+c*P1.x,a*P0.y+b*lift+c*P1.y,a*P0.z+b*mz+c*P1.z);o.quaternion.copy(s.fin.q)}
+  else{const v=ease((u-0.6)/0.4);o.position.lerpVectors(anim.pre,anim.F,v);o.quaternion.copy(s.fin.q);
+    if(s.spin){qs.setFromAxisAngle(s.spin==='y'?new T.Vector3(0,1,0):new T.Vector3(1,0,0),(1-v)*PI*6);o.quaternion.multiply(qs)}}}
+function finishAnim(){const {s,dir}=anim;
+  if(!s.mount){if(dir>0){s.group.attach(s.obj);s.obj.position.copy(s.fin.p);s.obj.quaternion.copy(s.fin.q)}else{s.obj.position.copy(s.park);s.obj.quaternion.copy(s.fin.q)}}
+  else groups[s.g].position.copy(dir>0?new T.Vector3():offs[s.g]);
+  done+=dir;anim=null;
+  if(playing){const hit=(done===stopAt);if(hit||eachPause||done===0||done===N){playing=0;if(hit)toast('Parou no passo '+done+', como você pediu.')}}
+  ui()}
+function step(dt){if(!anim&&playing)startStep(playing);
+  if(anim){const dur=(anim.s.mount?1.9:BASE)/speed;anim.u+=anim.dir*dt/dur;
+    if(anim.dir>0&&anim.u>=1){anim.u=1;applyAnim();finishAnim()}else if(anim.dir<0&&anim.u<=0){anim.u=0;applyAnim();finishAnim()}else applyAnim()}}
+
+/* ---------- camera ---------- */
+const views={
+ 'Geral':(()=>{const c=(benchZ+3.5)/2,sp=1.6*Math.max(30,3.5-benchZ);return [[0,sp*1.05,c-sp*0.6],[0,-4,c]]})(),
+ 'Frente':[[0,3,-15],[0,0,0]],
+ 'Lado direito':[[16,2,0],[0,0,0]],
+ 'Lado esquerdo':[[-16,2,0],[0,0,0]],
+ 'Cima':[[0.01,20,0],[0,0,0]],
+ 'Traseira':[[3,6,15],[0,0,0]],
+ 'Seguir peça':null,'Cinema':null};
+let camMode='Geral',tween=null;
+function flyTo(pos,tgt,t=0.9){tween={p0:cam.position.clone(),t0:controls.target.clone(),p1:new T.Vector3(...pos),t1:new T.Vector3(...tgt),u:0,d:reduce?0.01:t}}
+function setCam(name){camMode=name;controls.autoRotate=name==='Cinema';controls.autoRotateSpeed=0.9;
+  if(views[name])flyTo(...views[name]);else{const s=anim?anim.s:S[Math.max(0,done-1)];focusOn(s,true)}
+  [...$('cams').children].forEach(b=>b.classList.toggle('on',b.textContent===name))}
+function focusOn(s,force){if(!s||(camMode!=='Seguir peça'&&camMode!=='Cinema'))return;
+  let F;if(s.mount){F=new T.Vector3(0,0,0)}else F=finalWorld(s);
+  if(camMode==='Cinema'){tween={p0:cam.position.clone(),t0:controls.target.clone(),p1:cam.position.clone().sub(controls.target).setLength(13).add(F),t1:F,u:0,d:1.2};return}
+  const dir=s.mount?new T.Vector3(1,0.5,-1).normalize():s.a.clone().multiplyScalar(1).add(new T.Vector3(0,0.55,-0.6)).normalize();
+  const dist=s.mount?16:9;flyTo(F.clone().addScaledVector(dir,dist).toArray(),F.toArray(),1)}
+Object.keys(views).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>setCam(n);$('cams').append(b)});
+function setProj(ortho){const old=cam;cam=ortho?camO:camP;cam.position.copy(old.position);cam.quaternion.copy(old.quaternion);controls.object=cam;
+  if(ortho){camO.zoom=1;fitOrtho()}cam.updateProjectionMatrix();$('pPersp').classList.toggle('on',!ortho);$('pOrtho').classList.toggle('on',ortho)}
+function fitOrtho(){const d=camO.position.distanceTo(controls.target);const h=2*d*Math.tan(camP.fov*PI/360);const a=stage.clientWidth/stage.clientHeight;Object.assign(camO,{top:h/2,bottom:-h/2,left:-h*a/2,right:h*a/2});camO.updateProjectionMatrix()}
+$('pPersp').onclick=()=>setProj(false);$('pOrtho').onclick=()=>setProj(true);
+camP.position.set(...views['Geral'][0]);controls.target.set(...views['Geral'][1]);
+
+/* ---------- UI ---------- */
+const list=$('list');
+list.innerHTML=S.map((s,i)=>`<button data-i="${i}" class="${s.mount?'mnt':''}"><span>${i+1}</span><span>${s.t}</span><span>${s.n}</span></button>`).join('');
+list.onclick=e=>{const b=e.target.closest('button');if(!b)return;playing=0;setInstant(+b.dataset.i+1)};
+$('stopAt').innerHTML='<option value="-1">Sem parada (até o fim)</option>'+S.map((s,i)=>`<option value="${i+1}">Passo ${i+1}: ${s.n}</option>`).join('');
+$('stopAt').onchange=e=>stopAt=+e.target.value;
+$('each').onchange=e=>eachPause=e.target.checked;
+$('speed').oninput=e=>{speed=2**(+e.target.value);$('spd').textContent=(speed<1?speed.toFixed(2).replace(/0$/,''):speed.toFixed(speed%1?2:0).replace(/0$/,''))+'×'};
+$('play').onclick=()=>{if(playing===1){playing=0}else{if(done>=N)setInstant(0);playing=1}ui()};
+$('rev').onclick=()=>{if(playing===-1){playing=0}else{if(done<=0)setInstant(N);playing=-1}ui()};
+$('next').onclick=()=>{playing=0;startStep(1)};
+$('prev').onclick=()=>{playing=0;startStep(-1)};
+$('all0').onclick=()=>{playing=0;setInstant(0)};
+$('all1').onclick=()=>{playing=0;setInstant(N)};
+$('mAuto').onclick=()=>{manual=false;$('mAuto').classList.add('on');$('mMan').classList.remove('on')};
+$('mMan').onclick=()=>{manual=true;playing=0;$('mMan').classList.add('on');$('mAuto').classList.remove('on');toast('Clique na peça certa na bancada para montá-la. Clique na última peça montada para tirá-la.');ui()};
+let toastT;function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',3600)}
+let lastCur=-1;
+function ui(){
+  const cur=anim?anim.i:(done<N?done:N-1);
+  const s=anim?anim.s:(done>0?S[done-1]:null);
+  $('nowN').textContent=`Passo ${anim?anim.i+1:done} de ${N}`+(s?` · vídeo ${s.t}`:'');
+  $('nowT').textContent=s?s.n:'Peças na bancada';
+  const nx=S[done];
+  $('nowD').textContent=s?s.d:(manual&&nx?'Próxima peça: '+nx.n:'Aperte Montar para começar.');
+  if(manual&&!anim&&nx&&s)$('nowD').textContent=s.d+' Próxima: '+nx.n+'.';
+  $('bar').firstChild.style.width=(done/N*100)+'%';
+  $('play').textContent=playing===1?'Pausar':'Montar';$('rev').textContent=playing===-1?'Pausar':'Desmontar';
+  [...list.children].forEach((b,i)=>{b.classList.toggle('done',i<done);b.classList.toggle('cur',i===(anim?anim.i:done-1))});
+  const c=anim?anim.i:done-1;if(c!==lastCur&&c>=0){lastCur=c;list.children[c].scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+}
+
+/* ---------- picking ---------- */
+const ray=new T.Raycaster(),ptr=new T.Vector2();let down=null;
+const pickables=()=>partsOnly.map(s=>s.obj);
+function pick(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);const h=ray.intersectObjects(pickables(),true)[0];return h?h.object.userData.step:null}
+let hovT=0;
+renderer.domElement.addEventListener('pointermove',e=>{const now=performance.now();if(now-hovT<50)return;hovT=now;const s=pick(e);const tip=$('tip');
+  if(s){const r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=`${S.indexOf(s)+1}. ${s.n}`;renderer.domElement.style.cursor=manual?'pointer':'default'}else{tip.style.display='none';renderer.domElement.style.cursor='grab'}});
+renderer.domElement.addEventListener('pointerleave',()=>$('tip').style.display='none');
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;if(!manual||anim)return;
+  const s=pick(e);if(!s)return;const i=S.indexOf(s);const nx=S[done];
+  if(i===done-1){startStep(-1);return}
+  if(nx&&nx.mount&&s.g===nx.g&&i<done){startStep(1);return}
+  if(i===done){startStep(1);return}
+  if(i<done){toast('Essa peça já está montada. Para tirar, clique na última montada: '+S[done-1].n+'.');return}
+  toast('Ainda não. A próxima é: '+(nx?nx.n:'nenhuma')+(nx&&nx.mount?' (clique numa peça desse conjunto).':'.'));
+  const o=s.obj,base=o.position.clone();let k=0;const sh=()=>{k++;o.position.x=base.x+Math.sin(k*1.4)*0.12*(1-k/16);if(k<16)requestAnimationFrame(sh);else o.position.copy(base)};sh()});
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();if(cam===camO)fitOrtho()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+let last=performance.now();
+function frameLoop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+  step(dt);
+  if(tween){tween.u=Math.min(1,tween.u+dt/tween.d);const v=ease(tween.u);cam.position.lerpVectors(tween.p0,tween.p1,v);controls.target.lerpVectors(tween.t0,tween.t1,v);if(tween.u>=1)tween=null}
+  if(camMode==='Cinema'&&anim&&!anim.s.mount&&!tween){tmp.copy(anim.s.obj.position);controls.target.lerp(tmp,0.04)}
+  controls.update();renderer.render(scene,cam);requestAnimationFrame(frameLoop)}
+setInstant(0);requestAnimationFrame(frameLoop);
+window.__reel={S,setInstant,get done(){return done}};
+}
+</script>
+</body>
+</html>
