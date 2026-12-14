@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Carretilha Marine Caster 400 em 3D</title>
-<meta name="claude:search" content="Modelo 3D interativo de uma carretilha de pesca grande (Marine Sports Caster 400) em que você arrasta as peças livremente até o lugar, com guia de encaixe, e aperta parafusos e porca escolhendo a ferramenta certa numa caixa de ferramentas. Também anima a montagem e a desmontagem na ordem de um vídeo, com velocidade, pausa, parada num passo e câmeras (seguir peça, cinema, perspectiva ou ortográfica). Visual azul anodizado, cromado e latão sobre uma bancada.">
+<meta name="claude:search" content="Modelo 3D interativo de uma carretilha de pesca grande (Marine Sports Caster 400) com dois modos: professor, que guia a montagem passo a passo na ordem de um vídeo com setas e explicações, e livre, em que você arrasta qualquer peça. As ferramentas (chaves, pinças, graxa, óleo) ficam em 3D num tapete e são arrastadas até a peça para apertar. Também anima a montagem e a desmontagem com velocidade, pausa e várias câmeras. Visual azul anodizado, cromado e latão sobre uma bancada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 #tray button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 #tray button.pulse{animation:pulse .5s 4 alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
+#modal{position:absolute;inset:0;background:#0009;display:grid;place-items:center;z-index:5;padding:16px}#modal[hidden]{display:none}
+.card{background:var(--panel);border-radius:16px;padding:20px;max-width:480px;width:100%;display:grid;gap:10px;box-shadow:0 20px 60px #0006}
+.card h2{margin:0;font-size:26px;line-height:1.1}.card p{margin:0 0 4px;color:var(--mute);font-size:14px}
+.card button{display:grid;gap:3px;text-align:left;padding:12px 14px;min-height:72px}.card button b{font-size:18px}.card button span{color:var(--mute);font-size:14px}
+.card button:first-of-type{border:2px solid var(--blue)}
+#now .x a{color:inherit}
 #now .x{font-size:13px;color:var(--blue);margin-top:4px;font-weight:600}
 summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-height:28px}
 #tools{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;max-height:30vh;overflow-y:auto}
@@ -76,11 +82,14 @@ summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-heig
 <div id="app">
   <div id="stage">
     <div id="loading">Carregando o modelo 3D…</div>
-    <div id="hud"><h1>Carretilha Marine Caster 400</h1><p>Arraste as peças até a carretilha · clique numa peça para ela ir sozinha · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar</p></div>
+    <div id="hud"><h1>Carretilha Marine Caster 400</h1><p>Arraste peças e ferramentas · clique numa peça para ela ir sozinha · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar</p></div>
     <div id="tray" aria-label="Caixa de ferramentas"></div>
     <div id="msg"></div>
     <div id="now"><small id="nowN">Passo 0 de 0</small><b id="nowT">Peças na bancada</b><div class="d" id="nowD">Aperte Montar para começar.</div><div class="x" id="nowX"></div><div id="bar"><i></i></div></div>
     <div id="tip"></div>
+    <div id="modal" hidden><div class="card"><h2>Como você quer montar?</h2><p>Dá para trocar depois no painel.</p>
+      <button id="chProf"><b>Professor</b><span>Eu te guio passo a passo, na ordem do vídeo: mostro a peça certa, onde ela encaixa e qual ferramenta usar.</span></button>
+      <button id="chLivre"><b>Mover livremente</b><span>Você pega qualquer peça e ferramenta, na ordem que quiser.</span></button></div></div>
   </div>
   <aside>
     <div class="sec">
@@ -99,6 +108,10 @@ summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-heig
       <label>Parar no passo</label>
       <select id="stopAt"></select>
       <label><input type="checkbox" id="each"> Pausar depois de cada peça</label>
+    </div>
+    <div class="sec">
+      <h2>Modo</h2>
+      <div class="row"><button id="mProf" class="big">Professor</button><button id="mLivre" class="big">Mover livremente</button></div>
     </div>
     <div class="sec">
       <h2>Câmera</h2>
@@ -121,6 +134,7 @@ summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-heig
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('loading').textContent='Não foi possível carregar a biblioteca 3D. Verifique a conexão e recarregue.';throw new Error('three missing')}
 const T=THREE, PI=Math.PI;
+T.ColorManagement.legacyMode=false; // treat hex colours as sRGB so the anodised blue reads deep, not washed out
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- renderer / scene ---------- */
@@ -402,28 +416,58 @@ const mountStep={},groupBase={},mounted={RS:false,SP:false,LS:false};
 S.forEach(s=>{if(s.mount)mountStep[s.g]=s;else if(s.g!=='F'&&!groupBase[s.g])groupBase[s.g]=s});
 const ZERO=new T.Vector3(),AX=new T.Vector3(1,0,0),AY=new T.Vector3(0,1,0);
 
-/* ---------- 3D tools shown while tightening ---------- */
-const handleMat=P({color:0xd8322a,roughness:0.45,clearcoat:0.6}),yel=P({color:0xf2c230,roughness:0.45,clearcoat:0.6});
+/* ---------- tools: 3D models on the tool mat, plus copies used while tightening ---------- */
+const handleMat=P({color:0xd8322a,roughness:0.45,clearcoat:0.6}),yel=P({color:0xf2c230,roughness:0.45,clearcoat:0.6}),grn=P({color:0x2f8a46,roughness:0.5,clearcoat:0.4}),red=P({color:0xc8261e,roughness:0.35,clearcoat:0.7}),alu=P({color:0xd9dbe0,metalness:0.7,roughness:0.35});
 function driver(tip,hm){const g=new T.Group();g.add(cyl(0.05,2.2,M.steel,1.1,0,0,16),cyl(0.22,1.5,hm,2.95,0,0,24,0.18));
   g.add(tip==='flat'?mk(new T.BoxGeometry(0.1,0.14,0.03),M.steel,0.03,0,0):cyl(0.05,0.14,M.steel,0.05,0,0,4,0.01));return g}
-const tool3d={
- fenda:driver('flat',handleMat),phil:driver('cross',yel),
- boca:(()=>{const s=new T.Shape();s.absarc(0,0,0.55,0,2*PI,false);const h=new T.Path();for(let k=0;k<6;k++){const a=k*PI/3;k?h.lineTo(0.31*Math.cos(a),0.31*Math.sin(a)):h.moveTo(0.31,0)}h.closePath();s.holes.push(h);
-   const g=new T.Group();g.add(ext(s,0.12,M.chrome));const bar=mk(new T.BoxGeometry(0.1,3.2,0.34),M.chrome,0,1.9,0);g.add(bar);return g})(),
- allen:(()=>{const g=new T.Group();g.add(cyl(0.05,0.8,M.blackGloss,0.4,0,0,6));g.add(mk(new T.CylinderGeometry(0.05,0.05,2.2,6),M.blackGloss,0.8,1.1,0));return g})(),
- eclip:(()=>{const g=driver('flat',P({color:0x2f6f3a,roughness:0.5}));return g})(),
-};
-for(const k in tool3d){tool3d[k].visible=false;tool3d[k].traverse(o=>o.castShadow=true);scene.add(tool3d[k])}
+function tweezers(bent){const g=new T.Group();for(const sg of [-1,1]){const b=mk(new T.BoxGeometry(2.4,0.13,0.04),M.chrome,1.2,sg*0.1,0);b.rotation.z=sg*0.04;g.add(b);
+  if(bent){const t=mk(new T.BoxGeometry(0.45,0.09,0.04),M.chrome,-0.15,sg*0.05,0.12);t.rotation.y=-0.6;g.add(t)}}
+  g.add(mk(new T.BoxGeometry(0.3,0.32,0.07),M.chrome,2.35,0,0));return g}
+function makeTool(k){
+  if(k==='fenda')return driver('flat',handleMat);
+  if(k==='phil')return driver('cross',yel);
+  if(k==='eclip'){const g=driver('flat',grn);g.add(mk(new T.BoxGeometry(0.06,0.22,0.03),M.steel,-0.02,0.07,0));return g}
+  if(k==='boca'){const s=new T.Shape();s.absarc(0,0,0.55,0,2*PI,false);const h=new T.Path();for(let i=0;i<6;i++){const a=i*PI/3;i?h.lineTo(0.31*Math.cos(a),0.31*Math.sin(a)):h.moveTo(0.31,0)}h.closePath();s.holes.push(h);
+    const g=new T.Group();g.add(ext(s,0.12,M.chrome));g.add(mk(new T.BoxGeometry(0.1,3.2,0.34),M.chrome,0,1.9,0));return g}
+  if(k==='allen'){const g=new T.Group();g.add(cyl(0.05,0.8,M.blackGloss,0.4,0,0,6));g.add(mk(new T.CylinderGeometry(0.05,0.05,2.2,6),M.blackGloss,0.8,1.1,0));return g}
+  if(k==='pinca')return tweezers(false);
+  if(k==='pang')return tweezers(true);
+  if(k==='graxa'){const g=new T.Group();g.add(cyl(0.36,1.9,alu,1.15,0,0,32),mk(new T.BoxGeometry(0.12,0.1,0.78),alu,2.15,0,0),cyl(0.2,0.3,alu,0.05,0,0,24,0.12),cyl(0.21,0.32,red,-0.2,0,0,24));
+    g.add(cyl(0.365,0.9,yel,1.2,0,0,32));return g}
+  if(k==='oleo'){const g=new T.Group();g.add(cylY(0.45,1.3,red,0,0.65,0,32),mk(new T.ConeGeometry(0.45,0.45,32),red,0,1.52,0),mk(new T.CylinderGeometry(0.04,0.11,0.7,12),M.white,0,2.05,0));return g}
+  if(k==='cot'){const g=new T.Group();g.add(cyl(0.035,2.0,M.white,1,0,0,8));for(const x of [0,2]){const b=mk(new T.SphereGeometry(0.11,14,10),M.white,x,0,0);b.scale.set(1.9,1,1);g.add(b)}return g}
+}
+const V3=(x,y,z)=>new T.Vector3(x,y,z);
+const LAY={x2z:new T.Matrix4().makeBasis(V3(0,0,1),V3(1,0,0),V3(0,1,0)),wrench:new T.Matrix4().makeBasis(V3(0,1,0),V3(0,0,1),V3(1,0,0)),allen:new T.Matrix4().makeBasis(V3(1,0,0),V3(0,0,-1),V3(0,1,0)),up:new T.Matrix4()};
+const layOf={boca:'wrench',allen:'allen',oleo:'up'};
+const TMZ=8;
+{const m=mk(new T.BoxGeometry(21.5,0.06,6.2),P({color:0x2a2f37,roughness:0.9}),0,FLOOR+0.03,TMZ+0.2);m.castShadow=false;scene.add(m)}
+const restTools={};
+Object.keys(TOOLS).forEach((k,i)=>{const m=makeTool(k);m.quaternion.setFromRotationMatrix(LAY[layOf[k]||'x2z']);m.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3()),x=9-i*2;
+  m.position.set(x-c.x,FLOOR+0.07-b.min.y,TMZ+0.5-c.z);m.traverse(o=>{o.userData.tool=k;if(o.isMesh)o.castShadow=true});
+  const hit=new T.Mesh(new T.BoxGeometry(1.4,1.2,3.8),new T.MeshBasicMaterial({visible:false}));hit.position.copy(c.clone().applyQuaternion(m.quaternion.clone().invert()));hit.quaternion.copy(m.quaternion.clone().invert());hit.userData.tool=k;m.add(hit);
+  scene.add(m);restTools[k]={obj:m,home:m.position.clone()};
+  const lt=canvasTex(256,64,(g,w,h)=>{g.fillStyle='#f2f4f7';g.font='600 34px Archivo, Arial';g.textAlign='center';g.fillText(TOOLS[k][0],w/2,44)});
+  const lab=new T.Mesh(new T.PlaneGeometry(1.9,0.48).rotateX(-PI/2).rotateY(PI),new T.MeshBasicMaterial({map:lt,transparent:true}));lab.position.set(x,FLOOR+0.08,TMZ-2.35);scene.add(lab)});
+const tool3d={};for(const k of ['fenda','phil','boca','allen','eclip']){tool3d[k]=makeTool(k);tool3d[k].visible=false;tool3d[k].traverse(o=>o.castShadow=true);scene.add(tool3d[k])}
 const tq=new T.Quaternion(),tq2=new T.Quaternion(),tv=new T.Vector3();
-function showTool(s,ang,away){for(const k in tool3d)tool3d[k].visible=false;if(!s||!s.tool)return;const m=tool3d[s.tool];m.visible=true;
+function showTool(s,ang,away){for(const k in tool3d)tool3d[k].visible=false;for(const k in restTools)restTools[k].obj.visible=true;if(!s||!s.tool)return;const m=tool3d[s.tool];m.visible=true;restTools[s.tool].obj.visible=false;
   s.obj.getWorldPosition(tv);m.position.copy(tv).addScaledVector(s.a,0.12+(away||0));
   tq.setFromUnitVectors(AX,s.a);tq2.setFromAxisAngle(AX,ang);m.quaternion.copy(tq).multiply(tq2)}
+// guide arrows (professor mode)
+const arrowMat=new T.MeshBasicMaterial({color:0xffb020});
+function mkArrow(){const g=new T.Group();g.add(mk(new T.ConeGeometry(0.4,0.8,20).rotateX(PI),arrowMat,0,0.4,0),mk(new T.CylinderGeometry(0.12,0.12,0.9,12),arrowMat,0,1.2,0));g.traverse(o=>o.castShadow=false);g.scale.setScalar(1.7);g.visible=false;scene.add(g);return g}
+const arrowA=mkArrow(),arrowB=mkArrow();let arrowObjA=null,arrowObjB=null;
+const ab=new T.Box3(),ac=new T.Vector3();
+function placeArrow(a,o,t){a.visible=!!o;if(!o)return;ab.setFromObject(o).getCenter(ac);a.position.set(ac.x,ab.max.y+0.3+0.3*Math.abs(Math.sin(t*4)),ac.z)}
 
 /* ---------- state ---------- */
 // part state: park (bench) · loose (left somewhere by the user) · wait (in place, needs its tool) · in (installed)
 const isIn=s=>s.mount?mounted[s.g]:s.st==='in';
 const nIn=()=>S.filter(isIn).length;
-let anim=null,playing=0,speed=1,stopAt=-1,eachPause=false,activeTool=null,last=null;
+let anim=null,playing=0,speed=1,stopAt=-1,eachPause=false,activeTool=null,last=null,mode='livre',tdrag=null;
+try{mode=localStorage.getItem('reel-mode')||'livre'}catch(e){}
 const BASE=1.5;
 function placeIn(s){s.group.attach(s.obj);s.obj.position.copy(s.fin.p);s.obj.quaternion.copy(s.fin.q);s.st='in'}
 function placePark(s){scene.attach(s.obj);s.obj.position.copy(s.park);s.obj.quaternion.copy(s.fin.q);s.st='park'}
@@ -471,13 +515,14 @@ function finishAnim(){const {kind,s}=anim;anim=null;showTool(null);
   last=s;
   if(playing){const k=nIn();const hit=(k===stopAt);if(hit||eachPause||k===0||k===N||(playing===1&&nextIdx()<0)||(playing===-1&&lastIdx()<0)){playing=0;if(hit)toast('Parou no passo '+k+', como você pediu.')}}
   ui()}
-function needTool(s){const t=TOOLS[s.tool];toast(`Peça no lugar, mas solta. Pegue a ${t[1]} na caixa de ferramentas e clique na peça para apertar.`,6000);hl(s.tool)}
+function needTool(s){const t=TOOLS[s.tool];toast(`Peça no lugar, mas solta. Pegue a ${t[1]} no tapete de ferramentas e arraste até a peça (ou clique na ferramenta e depois na peça).`,6000);hl(s.tool)}
 function step(dt){if(!anim&&playing)startStep(playing);
   if(anim){anim.u+=dt*speed/anim.dur;applyAnim();if(anim.u>=1)finishAnim()}}
 
 /* ---------- camera ---------- */
 const views={
- 'Geral':(()=>{const c=(benchZ+3.5)/2,sp=1.6*Math.max(30,3.5-benchZ);return [[0,sp*1.05,c-sp*0.6],[0,-4,c]]})(),
+ 'Geral':(()=>{const c=(benchZ+11)/2,sp=1.5*Math.max(30,11-benchZ);return [[0,sp*1.05,c-sp*0.6],[0,-4,c]]})(),
+ 'Ferramentas':[[0,21,-1],[0,-4,TMZ]],
  'Carretilha':[[9,7,-12],[0,0,0]],
  'Frente':[[0,3,-15],[0,0,0]],
  'Lado direito':[[16,2,0],[0,0,0]],
@@ -523,13 +568,28 @@ $('all1').onclick=()=>{playing=0;setInstant(N)};
 const tray=$('tray');
 tray.innerHTML=Object.keys(TOOLS).map(k=>`<button data-t="${k}" title="${TOOLS[k][1]}: ${TOOLS[k][2]}">${TOOLS[k][0]}</button>`).join('');
 tray.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.t;
-  if(!tool3d[k]){toast(`${TOOLS[k][1]}: ${TOOLS[k][2]}. Não precisa selecionar, é só de apoio.`);return}
-  activeTool=activeTool===k?null:k;ui();if(activeTool)toast(`${TOOLS[k][1]} na mão. Clique na peça solta para apertar.`)};
+  pickTool(k)};
+function pickTool(k){activeTool=activeTool===k?null:k;ui();if(activeTool)toast(`${TOOLS[k][1]} na mão: ${TOOLS[k][2]}. Clique na peça.`)}
 $('tools').innerHTML=Object.keys(TOOLS).map(k=>{const st=S.map((s,i)=>s.needs.includes(k)?i+1:0).filter(Boolean);
   return `<li data-t="${k}"><b>${TOOLS[k][1]}</b><span>${TOOLS[k][2]} · passo${st.length>1?'s':''} ${st.join(', ')}</span></li>`}).join('');
 let hlT;function hl(k){[...tray.children].forEach(b=>b.classList.toggle('pulse',b.dataset.t===k));clearTimeout(hlT);hlT=setTimeout(()=>[...tray.children].forEach(b=>b.classList.remove('pulse')),2500)}
 let toastT;function toast(t,ms=3600){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',ms)}
 const toolNames=s=>s&&s.needs.length?s.needs.map(k=>TOOLS[k][1]).join(', '):'só as mãos';
+function lesson(nx){const aux=nx.aux.filter(k=>!(nx.tool===k)).map(k=>TOOLS[k][1].toLowerCase());
+  const tip=aux.length?` No vídeo ele usa ${aux.join(' e ')} aqui: arraste do tapete até a peça.`:'';
+  if(nx.mount)return `Arraste o conjunto marcado pela seta amarela até a armação, ou clique nele. ${nx.d}${tip}`;
+  if(nx.st==='wait')return `Agora aperte: pegue a ${TOOLS[nx.tool][1].toLowerCase()} no tapete de ferramentas (seta) e arraste até a peça. ${nx.d}`;
+  return `Pegue a peça marcada pela seta amarela e arraste até a cópia azul, ou clique nela. ${nx.d}${tip}`}
+function clearGhost(){ghost.clear();ghost.userData.s=null}
+function guide(nx){arrowObjA=arrowObjB=null;
+  if(mode!=='prof'||!nx||playing||(anim&&anim.kind!=='settle')){if(!drag)clearGhost();return}
+  if(nx.mount){arrowObjA=groupBase[nx.g].obj;if(!drag)clearGhost()}
+  else if(nx.st==='wait'){arrowObjA=nx.obj;arrowObjB=activeTool===nx.tool?null:restTools[nx.tool].obj;if(!drag)clearGhost()}
+  else{arrowObjA=nx.obj;if(!drag&&ghost.userData.s!==nx)showGhost(nx)}}
+function setMode(m){mode=m;try{localStorage.setItem('reel-mode',m)}catch(e){}ghost.clear();ghost.userData.s=null;$('modal').hidden=true;
+  toast(m==='prof'?'Modo professor: siga a seta amarela. Eu explico cada peça e a ferramenta.':'Modo livre: pegue qualquer peça ou ferramenta, na ordem que quiser.');ui()}
+$('mProf').onclick=()=>setMode('prof');$('mLivre').onclick=()=>setMode('livre');
+$('chProf').onclick=()=>setMode('prof');$('chLivre').onclick=()=>setMode('livre');
 let lastCur=-1;
 function ui(){
   const k=nIn(),s=anim?anim.s:last,nx=S.find(x=>!isIn(x)&&!(anim&&anim.kind!=='back'&&anim.kind!=='unmount'&&x===anim.s));
@@ -537,6 +597,13 @@ function ui(){
   $('nowT').textContent=s?s.n:'Peças na bancada';
   $('nowD').textContent=s?s.d:'Arraste uma peça até a carretilha, clique nela para encaixar sozinha, ou aperte Montar.';
   $('nowX').textContent=nx?`Próxima: ${nx.n} · ferramentas: ${toolNames(nx)}`:'Carretilha completa.';
+  if(mode==='prof'&&!playing&&!(anim&&anim.kind!=='settle')){const i=S.indexOf(nx);
+    $('nowN').textContent=nx?`Professor · passo ${i+1} de ${N} · ${k} montados`:`Professor · ${k} de ${N} montados`;
+    $('nowT').textContent=nx?nx.n:'Parabéns, carretilha montada!';
+    $('nowD').textContent=nx?lesson(nx):'Você montou todas as peças na ordem do vídeo. Aperte Desmontar para ver ao contrário, ou mude para o modo livre.';
+    if(nx){const [m,sec]=nx.t.split(':').map(Number);$('nowX').innerHTML=`Ferramentas: ${esc(toolNames(nx))} · <a href="https://youtu.be/Ejav1F5xTLA?t=${m*60+sec}" target="_blank" rel="noopener">ver no vídeo em ${nx.t}</a>`}}
+  guide(nx);
+  $('mProf').classList.toggle('on',mode==='prof');$('mLivre').classList.toggle('on',mode!=='prof');
   $('bar').firstChild.style.width=(k/N*100)+'%';
   $('play').textContent=playing===1?'Pausar':'Montar';$('rev').textContent=playing===-1?'Pausar':'Desmontar';
   const need=new Set([...(nx?nx.needs:[]),...(anim?anim.s.needs:[])]);
@@ -547,7 +614,7 @@ function ui(){
   const c=S.indexOf(anim?anim.s:last);if(c!==lastCur&&c>=0){lastCur=c;{const it=list.children[c];list.scrollTo({top:it.offsetTop-list.offsetTop-list.clientHeight/2+it.offsetHeight/2,behavior:reduce?'auto':'smooth'})}}
 }
 addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
-  if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight'){$('next').click()}else if(e.key==='ArrowLeft'){$('prev').click()}else if(e.key==='Escape'){activeTool=null;ui()}});
+  if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight'){$('next').click()}else if(e.key==='ArrowLeft'){$('prev').click()}else if(e.key==='Escape'){activeTool=null;$('modal').hidden=true;ui()}});
 
 /* ---------- free interaction: pick, drag, snap, tighten ---------- */
 const ray=new T.Raycaster(),ptr=new T.Vector2(),cv=renderer.domElement;
@@ -562,22 +629,51 @@ function pickHit(e){setPtr(e);const hs=ray.intersectObjects(pickables(),true);co
   return best}
 const ghostMat=new T.MeshBasicMaterial({color:0x2f6bff,transparent:true,opacity:0.35,depthWrite:false});
 const ghost=new T.Group();scene.add(ghost);
-function showGhost(s){ghost.clear();if(!s)return;const g=new T.Group();s.obj.updateMatrixWorld(true);const inv=s.obj.matrixWorld.clone().invert();
+function showGhost(s){ghost.clear();ghost.userData.s=s;if(!s)return;const g=new T.Group();s.obj.updateMatrixWorld(true);const inv=s.obj.matrixWorld.clone().invert();
   s.obj.traverse(o=>{if(o.isMesh&&!o.userData.proxy){const m=new T.Mesh(o.geometry,ghostMat);m.matrixAutoUpdate=false;m.matrix.multiplyMatrices(inv,o.matrixWorld);g.add(m)}});
   g.position.copy(finalWorld(s));g.quaternion.copy(s.fin.q);ghost.add(g)}
 const SNAP=1.1,SNAPG=1.8;
 let press=null,drag=null;
 const plane=new T.Plane(),hitV=new T.Vector3();
-stage.addEventListener('pointerdown',e=>{if(e.target!==cv||e.button!==0)return;const h=pickHit(e);
-  if(h&&!anim){controls.enabled=false;press={x:e.clientX,y:e.clientY,s:h.s,p:h.p.clone(),id:e.pointerId}}else press=null},true);
+const toolObjs=()=>Object.values(restTools).map(r=>r.obj);
+function toolHit(e){setPtr(e);const h=ray.intersectObjects(toolObjs(),true)[0];return h?h.object.userData.tool:null}
+function profAllows(s){const nx=S[nextIdx()];if(!nx)return false;if(s===nx)return true;return !!(nx.mount&&s.g===nx.g&&s.st==='in')}
+function refuse(s){const nx=S[nextIdx()];toast(nx?`Ainda não é essa (${s.n}). Primeiro: ${nx.n}. Siga a seta amarela.`:'Já está tudo montado.');
+  if(s.st==='in')return;const o=s.obj,base=o.position.clone();let k=0;const sh=()=>{k++;o.position.x=base.x+Math.sin(k*1.4)*0.12*(1-k/16);if(k<16)requestAnimationFrame(sh);else o.position.copy(base)};sh()}
+stage.addEventListener('pointerdown',e=>{press=null;if(e.target!==cv||e.button!==0||anim)return;
+  const tk=toolHit(e);if(tk){controls.enabled=false;press={x:e.clientX,y:e.clientY,tool:tk};return}
+  const h=pickHit(e);if(!h)return;controls.enabled=false;
+  if(mode==='prof'&&!activeTool&&!profAllows(h.s)){press={x:e.clientX,y:e.clientY,deny:h.s};return}
+  press={x:e.clientX,y:e.clientY,s:h.s,p:h.p.clone()}},true);
 addEventListener('pointermove',e=>{
-  if(press&&!drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)startDrag(press,e);
+  if(press&&!drag&&!tdrag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5){if(press.tool){tdrag={k:press.tool};activeTool=press.tool;cv.style.cursor='grabbing';ui()}else if(press.s)startDrag(press,e)}
+  if(tdrag){moveTool(e);return}
   if(drag){moveDrag(e);return}
   if(e.target===cv)hover(e)});
-addEventListener('pointerup',e=>{const p=press;press=null;
-  if(drag){endDrag();controls.enabled=true;return}
-  controls.enabled=true;
-  if(p&&e.target===cv)clickPart(p.s)});
+addEventListener('pointerup',e=>{const p=press;press=null;controls.enabled=true;
+  if(tdrag){const k=tdrag.k,s=tdrag.over;tdrag=null;restTools[k].obj.position.copy(restTools[k].home);cv.style.cursor='';activeTool=null;if(s)useTool(k,s);else ui();return}
+  if(drag){endDrag();return}
+  if(!p||e.target!==cv)return;
+  if(p.tool)pickTool(p.tool);else if(p.deny)refuse(p.deny);else if(p.s)clickPart(p.s)});
+const fl=new T.Plane(new T.Vector3(0,1,0),-(FLOOR+1.2));
+function moveTool(e){const r=restTools[tdrag.k].obj;setPtr(e);
+  // a loose part waiting for this very tool wins if the pointer is within 45px of it
+  const cr=cv.getBoundingClientRect();let best=null,bd=45;
+  for(const s of partsOnly){if(s.st!=='wait')continue;pb.setFromObject(s.obj).getCenter(pc);const w=pc.clone().project(cam);
+    const d=Math.hypot((w.x+1)/2*cr.width+cr.left-e.clientX,(1-w.y)/2*cr.height+cr.top-e.clientY);if(d<bd){bd=d;best={s,c:pc.clone()}}}
+  if(best){tdrag.over=best.s;r.position.copy(best.c).addScaledVector(ray.ray.direction,-0.8);return}
+  const hs=ray.intersectObjects(pickables(),true);const h=hs.find(h=>!h.object.userData.proxy)||hs[0];
+  if(h){tdrag.over=h.object.userData.step;r.position.copy(h.point).addScaledVector(ray.ray.direction,-0.8);$('tip').style.display='none'}
+  else{tdrag.over=null;if(ray.ray.intersectPlane(fl,hitV))r.position.copy(hitV)}}
+function useTool(k,s){if(anim)return;const t=TOOLS[k];
+  if(tool3d[k]){
+    if(!s.tool){toast(`${s.n} não leva ${t[1].toLowerCase()}.`+(s.needs.length?` Usa: ${toolNames(s)}.`:''));return}
+    if(s.st!=='wait'){toast(s.st==='in'?'Essa peça já está apertada.':'Primeiro coloque a peça no lugar, depois aperte.');return}
+    if(k!==s.tool){toast(`Ferramenta errada. Essa peça pede ${TOOLS[s.tool][1].toLowerCase()}.`);hl(s.tool);return}
+    if(mode==='prof'&&!profAllows(s)){refuse(s);return}
+    activeTool=null;begin('tight',s);toast(`Isso! ${t[1]} apertando ${s.n.toLowerCase()}.`);return}
+  if(s.aux.includes(k))toast(k==='pinca'||k==='pang'?`Isso, a ${t[1].toLowerCase()} segura ${s.n.toLowerCase()} na hora de colocar.`:`${t[1]} aplicado em ${s.n.toLowerCase()}, como no vídeo.`);
+  else toast(`No vídeo, ${s.n.toLowerCase()} não usa ${t[1].toLowerCase()}.`+(s.needs.length?` Usa: ${toolNames(s)}.`:''))}
 function startDrag(p,e){const s=p.s;playing=0;
   const whole=s.g!=='F'&&s.st==='in'&&(!mounted[s.g]||groupBase[s.g]===s);
   const n=cam.getWorldDirection(new T.Vector3());
@@ -592,7 +688,7 @@ function moveDrag(e){setPtr(e);if(!ray.ray.intersectPlane(plane,hitV))return;
   if(drag.group){const np=hitV.clone().sub(drag.a);groups[drag.group].position.copy(np);drag.ok=near(hitV,drag.tgt,SNAPG);frameMeshes.forEach(o=>o.material.emissive.setHex(drag.ok?0x0b3a9a:0));return}
   const s=drag.s,np=hitV.clone().add(drag.off);np.y=Math.max(np.y,s.floorY);s.obj.position.copy(np);
   drag.ok=near(np,drag.tgt,SNAP);ghostMat.color.setHex(drag.ok?0x22c55e:0x2f6bff)}
-function endDrag(){const d=drag;drag=null;cv.style.cursor='';ghost.clear();ghostMat.color.setHex(0x2f6bff);
+function endDrag(){const d=drag;drag=null;cv.style.cursor='';ghost.clear();ghost.userData.s=null;ghostMat.color.setHex(0x2f6bff);
   frameMeshes.forEach(o=>o.material.emissive.setHex(0));
   if(d.group){if(d.ok)begin('mount',mountStep[d.group],{dur:0.35});else{last=mountStep[d.group];ui()}return}
   const s=d.s,F=finalWorld(s);
@@ -600,18 +696,17 @@ function endDrag(){const d=drag;drag=null;cv.style.cursor='';ghost.clear();ghost
     if(S.indexOf(s)!==nextIdx()&&!s.tool)toast(`Encaixou. No vídeo esta peça é o passo ${S.indexOf(s)+1}.`)}
   else{s._settleTo='loose';const to=s.obj.position.clone();to.y=s.floorY;begin('settle',s,{dur:0.35,to})}}
 function clickPart(s){if(anim)return;
-  if(activeTool){if(s.st!=='wait'){toast(s.st==='in'?'Essa peça já está apertada.':'Primeiro coloque a peça no lugar.');return}
-    if(activeTool!==s.tool){toast(`Ferramenta errada. Essa peça pede ${TOOLS[s.tool][1]}.`);hl(s.tool);return}
-    begin('tight',s);return}
+  if(activeTool){useTool(activeTool,s);return}
+  if(mode==='prof'&&!profAllows(s)){refuse(s);return}
   if(s.st==='wait'){needTool(s);return}
-  if(s.st==='in'){toast('Arraste a peça para tirá-la do lugar.');return}
+  if(s.st==='in'){if(s.g!=='F'&&!mounted[s.g]){begin('mount',mountStep[s.g]);return}toast(mode==='prof'?'Essa já está montada. Use Peça anterior para voltar.':'Arraste a peça para tirá-la do lugar.');return}
   s._toWait=!!s.tool;begin('fly',s,{toWait:!!s.tool})}
 let hovT=0;
 function hover(e){const now=performance.now();if(now-hovT<60)return;hovT=now;const h=pickHit(e),tip=$('tip');
   if(h){const s=h.s,r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';
     const st={park:'na bancada',loose:'solta',wait:'precisa apertar',in:'montada'}[s.st];
     tip.textContent=`${S.indexOf(s)+1}. ${s.n} · ${st}`+(s.needs.length?` · ${s.needs.map(k=>TOOLS[k][0]).join(', ')}`:'');if(!activeTool)cv.style.cursor='grab'}
-  else{tip.style.display='none';if(!activeTool)cv.style.cursor=''}}
+  else{const k=toolHit(e);if(k){const r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=`${TOOLS[k][1]}: ${TOOLS[k][2]} · clique para pegar ou arraste até a peça`;if(!activeTool)cv.style.cursor='grab'}else{tip.style.display='none';if(!activeTool)cv.style.cursor=''}}}
 cv.addEventListener('pointerleave',()=>$('tip').style.display='none');
 cv.addEventListener('dblclick',e=>{const h=pickHit(e);if(h)flyTo(cam.position.clone().sub(controls.target).setLength(8).add(h.p).toArray(),h.p.toArray(),0.7)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -624,9 +719,12 @@ function frameLoop(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
   step(dt);
   if(tween){tween.u=Math.min(1,tween.u+dt/tween.d);const v=ease(tween.u);cam.position.lerpVectors(tween.p0,tween.p1,v);controls.target.lerpVectors(tween.t0,tween.t1,v);if(tween.u>=1)tween=null}
   if(camMode==='Cinema'&&anim&&anim.s.obj&&!tween){controls.target.lerp(anim.s.obj.position,0.04)}
+  for(const k in restTools){if(tdrag&&tdrag.k===k)continue;const r=restTools[k];const y=r.home.y+(k===activeTool?0.7:0);r.obj.position.y+=(y-r.obj.position.y)*Math.min(1,dt*10)}
+  placeArrow(arrowA,arrowObjA,now/1000);placeArrow(arrowB,arrowObjB,now/1000+0.4);
   controls.update();renderer.render(scene,cam);requestAnimationFrame(frameLoop)}
 setInstant(0);setCam('Geral');requestAnimationFrame(frameLoop);
-window.__reel={S,setInstant,get done(){return nIn()},begin,clickPart,get anim(){return anim},get cam(){return cam},set tool(k){activeTool=k}};
+{let seen=null;try{seen=localStorage.getItem('reel-mode')}catch(e){}$('modal').hidden=!!seen}
+window.__reel={S,setInstant,get done(){return nIn()},begin,clickPart,get anim(){return anim},get cam(){return cam},set tool(k){activeTool=k},setMode,useTool,restTools};
 }
 </script>
 </body>
