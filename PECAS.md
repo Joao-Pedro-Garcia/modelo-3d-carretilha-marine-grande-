@@ -4,18 +4,18 @@ Ordem tirada do vídeo [Montando uma Carretilha Marine Sports Caster 400-3bi](ht
 
 ## Ferramentas necessárias
 
-| Ferramenta | Para quê | Passos |
-|---|---|---|
-| Chave de fenda pequena | aperta os parafusos de fenda | 4, 5, 8, 23, 24 |
-| Chave Phillips | aperta os parafusos de cruz | 50, 51, 52, 63 |
-| Chave de boca | aperta a porca sextavada da manivela | 60 |
-| Chave allen | aperta o parafuso trava da porca | 61 |
-| Alicate de presilha E | encaixa a presilha E no sem-fim | 31 |
-| Pinça de precisão | segura arruelas, molas e parafusos pequenos | 6, 8, 12, 18, 19, 32, 42, 59, 61 |
-| Pinça angulada | coloca os calços na ponta do sem-fim | 29, 30 |
-| Graxa | engrenagens, eixo e rosca da estrela | 10, 13, 20, 46, 56 |
-| Óleo | rolamentos, buchas e sem-fim | 21, 33, 48, 65, 66 |
-| Cotonete | espalha a graxa nos dentes | 20, 46, 56 |
+| Ferramenta | Passos |
+|---|---|
+| Chave de fenda pequena | 4, 5, 8, 23, 24 |
+| Chave Phillips | 50, 51, 52, 63 |
+| Chave de boca | 60 |
+| Chave allen | 61 |
+| Alicate de presilha E | 31 |
+| Pinça de precisão | 6, 8, 12, 18, 19, 32, 42, 59, 61 |
+| Pinça angulada | 29, 30 |
+| Graxa | 10, 13, 20, 46, 56 |
+| Óleo | 21, 33, 48, 65, 66 |
+| Cotonete | 20, 46, 56 |
 
 As ferramentas em **negrito** na tabela abaixo são obrigatórias no modelo: a peça só fica apertada depois que você escolhe a ferramenta certa.
 
