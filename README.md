@@ -23,7 +23,9 @@ As 10 ferramentas ficam num tapete atrás da carretilha (câmera Ferramentas). C
 - **Clicar numa peça:** no modo livre só mostra o nome e a descrição; no modo professor a peça certa vai sozinha para o lugar.
 - **Desmontar livremente:** arraste qualquer peça montada para fora, na ordem que quiser, também do conjunto que está na bancada. Parafusos, porca e presilha precisam ser soltos antes com a ferramenta: arraste a ferramenta até a peça e ela desaperta. Uma peça que ainda tem outra na frente (por exemplo, a tampa com os parafusos) não sai, e a página diz o que tirar antes. Arrastar a placa de suporte, o carretel ou a ponte leva o conjunto inteiro.
 - **Parafusos, porca e presilha:** entram soltos. Arraste a ferramenta certa do tapete até a peça, ou escolha a ferramenta na barra do alto e clique na peça. Com a ferramenta errada, ela não aperta (no modo professor a página diz qual é a certa).
-- **Câmera:** arraste o fundo para girar, use o botão direito para mover, a roda para zoom e o duplo clique para focar numa peça.
+- **Câmera:** arraste o fundo para girar (dá a volta completa, por cima e por baixo), use o botão direito para mover, a roda para zoom e o duplo clique para focar numa peça. W A S D andam com a câmera, Q e E descem e sobem, Shift acelera.
+- **Peça na mão:** enquanto arrasta, a roda do mouse afasta ou aproxima a peça e a tecla R gira a peça. No modo livre, a peça fica exatamente onde você soltar, até no ar.
+- **Tela cheia:** botão ⛶ no canto da imagem. Mostra só a carretilha e a barra de ferramentas; sai com Esc ou pelo próprio aparelho.
 - **Teclado:** Espaço monta ou pausa, as setas avançam ou voltam uma peça e Esc larga a ferramenta.
 
 ## Animação

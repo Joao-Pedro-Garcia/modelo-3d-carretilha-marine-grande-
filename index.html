@@ -93,9 +93,9 @@ aside{overflow-y:auto}.fn{margin:0;font-size:14px;color:var(--mute)}#autoCtl[hid
 #fsBtn{position:absolute;right:12px;bottom:12px;z-index:3;min-height:36px;padding:0 10px;font-size:13px;background:var(--panel);box-shadow:0 2px 8px #0003}
 /* full screen: only the reel */
 body.full aside{display:none}body.full #app{grid-template-columns:minmax(0,1fr);height:100vh}
-body.full #stage{position:fixed;inset:0;z-index:50}
-body.full #hud,body.full #tray,body.full #now,body.full #fsBtn,body.full #tip{display:none}
-#stage:fullscreen #hud,#stage:fullscreen #tray,#stage:fullscreen #now,#stage:fullscreen #fsBtn{display:none}
+body.full #stage{position:fixed;inset:0;z-index:50}body.full #tray,#stage:fullscreen #tray{top:10px}
+body.full #hud,body.full #now,body.full #fsBtn,body.full #tip{display:none}
+#stage:fullscreen #hud,#stage:fullscreen #now,#stage:fullscreen #fsBtn{display:none}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#list{max-height:60vh}#now{padding:10px 12px}#now b{font-size:16px}}
 @media(max-width:600px){#now .d{display:none}#hud p{display:none}#tray{top:56px}}
 @media(prefers-reduced-motion:reduce){#tray button.pulse{animation:none}}
@@ -697,7 +697,7 @@ function setProj(ortho){const old=cam;cam=ortho?camO:camP;cam.position.copy(old.
 function fitOrtho(){const d=camO.position.distanceTo(controls.target);const h=2*d*Math.tan(camP.fov*PI/360);const a=stage.clientWidth/stage.clientHeight;Object.assign(camO,{top:h/2,bottom:-h/2,left:-h*a/2,right:h*a/2});camO.updateProjectionMatrix()}
 $('pPersp').onclick=()=>setProj(false);$('pOrtho').onclick=()=>setProj(true);
 camP.position.set(...views['Geral'][0]);controls.target.set(...views['Geral'][1]);
-controls.minDistance=2;controls.maxDistance=140;controls.rotateSpeed=0.8;controls.zoomSpeed=1.1;
+controls.minDistance=0.3;controls.maxDistance=320;controls.screenSpacePanning=true;controls.panSpeed=1.2;controls.minPolarAngle=0;controls.maxPolarAngle=PI;controls.rotateSpeed=0.8;controls.zoomSpeed=1.1;
 controls.mouseButtons={LEFT:T.MOUSE.ROTATE,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.PAN};
 
 /* ---------- UI ---------- */
@@ -747,7 +747,7 @@ $('chProf').onclick=()=>setMode('prof');$('chLivre').onclick=()=>setMode('livre'
 let lastCur=-1;
 function ui(){
   const k=nIn(),s=anim?anim.s:last,nx=S.find(x=>!isIn(x)&&!(anim&&anim.kind!=='back'&&anim.kind!=='unmount'&&x===anim.s)),auto=playing||(anim&&!['settle','tight'].includes(anim.kind)&&!anim.user);
-  $('hint').textContent=mode==='prof'?'Siga a seta amarela · arraste a peça até a cópia azul ou clique nela · fundo: girar, botão direito: mover, roda: zoom':'Arraste as peças e as ferramentas · para desmontar, solte os parafusos com a ferramenta e puxe a peça · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar';
+  $('hint').textContent=mode==='prof'?'Siga a seta amarela · arraste a peça até a cópia azul ou clique nela · fundo: girar, botão direito: mover, roda: zoom':'Arraste peças e ferramentas (roda afasta a peça, R gira) · W A S D Q E: andar com a câmera · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar';
   $('boom').textContent=exploded()?'Juntar as peças':'Explodir';
   $('nowN').textContent=`${k} de ${N} montados`+(s?` · vídeo ${s.t}`:'');
   $('nowT').textContent=anim&&anim.boom?(anim.kind==='explode'?'Vista explodida':'Juntando as peças'):s?s.n:exploded()?'Vista explodida':'Peças na bancada';
@@ -871,7 +871,7 @@ function startDrag(p,e){const s=p.s;playing=0;
 const sv=new T.Vector3(),sw=new T.Vector3();
 function pxDist(a,b){sv.copy(a).project(cam);sw.copy(b).project(cam);return Math.hypot((sv.x-sw.x)*cv.clientWidth/2,(sv.y-sw.y)*cv.clientHeight/2)}
 function near(pos,tgt,r){return pos.distanceTo(tgt)<r||pxDist(pos,tgt)<34}
-function moveDrag(e){setPtr(e);if(!ray.ray.intersectPlane(plane,hitV))return;
+function moveDrag(e){drag.e=e;setPtr(e);if(!ray.ray.intersectPlane(plane,hitV))return;
   if(drag.group){const np=hitV.clone().sub(drag.a);groups[drag.group].position.copy(np);drag.ok=near(hitV,drag.tgt,SNAPG);frameMeshes.forEach(o=>o.material.emissive.setHex(drag.ok?0x0b3a9a:0));return}
   const s=drag.s,np=hitV.clone().add(drag.off);np.y=Math.max(np.y,s.floorY);s.obj.position.copy(np);
   drag.ok=near(np,drag.tgt,SNAP);ghostMat.color.setHex(drag.ok?0x22c55e:0x2f6bff)}
@@ -880,6 +880,7 @@ function endDrag(){const d=drag;drag=null;cv.style.cursor='';ghost.clear();ghost
   if(d.group){if(d.ok)begin('mount',mountStep[d.group],{dur:0.6,user:true});else{last=mountStep[d.group];ui()}return}
   const s=d.s,F=finalWorld(s);
   if(d.ok){if(s.tool){s._settleTo='wait';begin('settle',s,{dur:0.45,to:waitWorld(s)})}else{s._settleTo='in';begin('settle',s,{dur:0.6,to:F});anim.spin=!!s.spin}}
+  else if(mode!=='prof'){s.st='loose';last=s;ui()}
   else{s._settleTo='loose';const to=s.obj.position.clone();to.y=s.floorY;begin('settle',s,{dur:0.5,to})}}
 function clickPart(s){if(anim)return;
   if(activeTool){useTool(activeTool,s);return}
@@ -1014,12 +1015,27 @@ $('fsBtn').onclick=enterFull;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)leaveFull()});
 document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)leaveFull()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!document.fullscreenElement)leaveFull()});
+/* more freedom: keyboard flying (W A S D, Q E up/down, Shift faster), wheel pushes a dragged part away or closer, R turns it */
+const keys=new Set();
+addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;const k=e.key.toLowerCase();
+  if('wasdqe'.includes(k)&&k.length===1){keys.add(k)}
+  if(k==='r'&&drag&&drag.s){drag.s.obj.rotateOnWorldAxis(AY,PI/4)}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+const kv=new T.Vector3(),kf=new T.Vector3(),kr=new T.Vector3();
+function flyKeys(dt,fast){if(!keys.size)return;const sp=(fast?18:6)*dt*Math.min(2.5,Math.max(0.3,cam.position.distanceTo(controls.target)/15));
+  cam.getWorldDirection(kf);kf.y=0;if(kf.lengthSq()<1e-6)kf.set(0,0,-1);kf.normalize();kr.crossVectors(kf,AY).normalize();kv.set(0,0,0);
+  if(keys.has('w'))kv.add(kf);if(keys.has('s'))kv.sub(kf);if(keys.has('d'))kv.add(kr);if(keys.has('a'))kv.sub(kr);if(keys.has('e'))kv.y+=1;if(keys.has('q'))kv.y-=1;
+  if(!kv.lengthSq())return;kv.normalize().multiplyScalar(sp);cam.position.add(kv);controls.target.add(kv);tween=null}
+let shiftOn=false;addEventListener('keydown',e=>shiftOn=e.shiftKey);addEventListener('keyup',e=>shiftOn=e.shiftKey);
+cv.addEventListener('wheel',e=>{if(!drag||!drag.e)return;e.preventDefault();e.stopImmediatePropagation();
+  const n=cam.getWorldDirection(new T.Vector3()),d=Math.sign(e.deltaY)*0.6;plane.constant-=d;
+  if(drag.s){drag.tgt=drag.tgt}moveDrag(drag.e)},{capture:true,passive:false});
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();if(cam===camO)fitOrtho()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 let lastT=performance.now();
 function frameLoop(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
-  step(dt);
+  step(dt);flyKeys(dt,shiftOn);
   if(tween){tween.u=Math.min(1,tween.u+dt/tween.d);const v=ease(tween.u);cam.position.lerpVectors(tween.p0,tween.p1,v);controls.target.lerpVectors(tween.t0,tween.t1,v);if(tween.u>=1)tween=null}
   if(camMode==='Cinema'&&anim&&anim.s&&!tween){controls.target.lerp(anim.s.obj.position,0.04)}
   for(const k in restTools){if(tdrag&&tdrag.k===k)continue;const r=restTools[k];const y=r.home.y+(k===activeTool?0.7:0);r.obj.position.y+=(y-r.obj.position.y)*Math.min(1,dt*10)}
