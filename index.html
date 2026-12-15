@@ -83,7 +83,7 @@ textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(
 #probList li button{min-height:36px;font-size:13.5px;padding:0 10px}
 #probList i{font-style:normal;font-weight:600}#probList i.resolvido{color:#1a8a3a}#probList i.aberto{color:#d0302a}
 #probList li.empty{display:block;color:var(--mute);border:0}
-aside{overflow-y:auto}#list{flex:none;max-height:60vh}
+aside{overflow-y:auto}.fn{margin:0;font-size:14px;color:var(--mute)}#autoCtl[hidden],#freeNote[hidden]{display:none}#list{flex:none;max-height:60vh}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#list{max-height:60vh}#now{padding:10px 12px}#now b{font-size:16px}}
 @media(max-width:600px){#now .d{display:none}#hud p{display:none}#tray{top:56px}}
 @media(prefers-reduced-motion:reduce){#tray button.pulse{animation:none}}
@@ -105,26 +105,31 @@ aside{overflow-y:auto}#list{flex:none;max-height:60vh}
   </div>
   <aside>
     <div class="sec">
-      <h2>Montagem</h2>
-      <div class="row">
-        <button id="play" class="big">Montar</button>
-        <button id="rev" class="big">Desmontar</button>
-      </div>
-      <div class="row" style="margin-top:6px">
-        <button id="prev" title="Voltar uma peça">Peça anterior</button>
-        <button id="next" title="Avançar uma peça">Próxima peça</button>
-        <button id="all0" title="Tudo na bancada">Desmontado</button>
-        <button id="all1" title="Tudo montado">Montado</button>
-      </div>
-      <div class="row" style="margin-top:6px"><button id="boom" class="big" title="Todas as peças soltas no ar, enfileiradas na ordem de desmontagem">Explodir</button></div>
-      <label style="margin-top:8px">Velocidade <input id="speed" type="range" min="-2" max="2" step="0.25" value="0"><span id="spd">1×</span></label>
-      <label>Parar no passo</label>
-      <select id="stopAt"></select>
-      <label><input type="checkbox" id="each"> Pausar depois de cada peça</label>
-    </div>
-    <div class="sec">
       <h2>Modo</h2>
       <div class="row"><button id="mProf" class="big">Professor</button><button id="mLivre" class="big">Mover livremente</button></div>
+    </div>
+    <div class="sec">
+      <h2>Montagem</h2>
+      <div id="autoCtl">
+        <div class="row">
+          <button id="play" class="big">Montar</button>
+          <button id="rev" class="big">Desmontar</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button id="prev" title="Voltar uma peça">Peça anterior</button>
+          <button id="next" title="Avançar uma peça">Próxima peça</button>
+        </div>
+        <label style="margin-top:8px">Velocidade <input id="speed" type="range" min="-2" max="2" step="0.25" value="0"><span id="spd">1×</span></label>
+        <label>Parar no passo</label>
+        <select id="stopAt"></select>
+        <label><input type="checkbox" id="each"> Pausar depois de cada peça</label>
+      </div>
+      <p id="freeNote" class="fn">Modo livre: nada se mexe sozinho. Você monta e desmonta com o mouse: arraste as peças, e arraste a ferramenta até um parafuso para apertar ou soltar. A montagem automática fica no modo Professor.</p>
+      <div class="row" style="margin-top:6px">
+        <button id="all0" title="Todas as peças na bancada">Tudo na bancada</button>
+        <button id="all1" title="Tudo montado">Tudo montado</button>
+        <button id="boom" class="big" title="Todas as peças soltas no ar, enfileiradas na ordem de desmontagem">Explodir</button>
+      </div>
     </div>
     <div class="sec" id="probSec">
       <h2>Problema da minha carretilha</h2>
@@ -722,7 +727,7 @@ function guide(nx){arrowObjA=arrowObjB=null;
   if(nx.mount){arrowObjA=groupBase[nx.g].obj;if(!drag)clearGhost()}
   else if(nx.st==='wait'){arrowObjA=nx.obj;arrowObjB=activeTool===nx.tool?null:restTools[nx.tool].obj;if(!drag)clearGhost()}
   else{arrowObjA=nx.obj;if(!drag&&ghost.userData.s!==nx)showGhost(nx)}}
-function setMode(m){if(m==='prof'&&diag)closeDiag(true);mode=m;try{localStorage.setItem('reel-mode',m)}catch(e){}ghost.clear();ghost.userData.s=null;$('modal').hidden=true;
+function setMode(m){if(m==='prof'&&diag)closeDiag(true);if(m!=='prof')playing=0;mode=m;try{localStorage.setItem('reel-mode',m)}catch(e){}ghost.clear();ghost.userData.s=null;$('modal').hidden=true;
   toast(m==='prof'?'Modo professor: siga a seta amarela.':'Modo livre: nada se mexe sozinho, só você monta.');ui()}
 $('mProf').onclick=()=>setMode('prof');$('mLivre').onclick=()=>setMode('livre');
 $('chProf').onclick=()=>setMode('prof');$('chLivre').onclick=()=>setMode('livre');
@@ -745,6 +750,7 @@ function ui(){
     if(diagCur){const [a,b]=diagText(diagCur);$('nowT').textContent=a;$('nowD').textContent=b}else{$('nowT').textContent='Problema resolvido!';$('nowD').textContent=`${d.f.fix}. A carretilha está montada de novo. Aperte "Carretilha sem defeito" para recomeçar ou abra outro problema salvo.`}
     $('nowX').textContent=diagCur&&diagCur.act==='resolver'?'':`Causa: ${d.f.cause}`}
   guide(nx);
+  $('autoCtl').hidden=mode!=='prof';$('freeNote').hidden=mode==='prof';
   $('mProf').classList.toggle('on',mode==='prof');$('mLivre').classList.toggle('on',mode!=='prof');
   $('bar').firstChild.style.width=(k/N*100)+'%';
   $('play').textContent=playing===1?'Pausar':'Montar';$('rev').textContent=playing===-1?'Pausar':'Desmontar';
@@ -756,7 +762,7 @@ function ui(){
   const c=S.indexOf(anim?anim.s:last);if(c!==lastCur&&c>=0){lastCur=c;{const it=list.children[c];list.scrollTo({top:it.offsetTop-list.offsetTop-list.clientHeight/2+it.offsetHeight/2,behavior:reduce?'auto':'smooth'})}}
 }
 addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
-  if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight'){$('next').click()}else if(e.key==='ArrowLeft'){$('prev').click()}else if(e.key==='Escape'){activeTool=null;$('modal').hidden=true;ui()}});
+  if(mode!=='prof'&&[' ','ArrowRight','ArrowLeft'].includes(e.key))return;if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight'){$('next').click()}else if(e.key==='ArrowLeft'){$('prev').click()}else if(e.key==='Escape'){activeTool=null;$('modal').hidden=true;ui()}});
 
 /* ---------- free interaction: pick, drag, snap, tighten ---------- */
 const ray=new T.Raycaster(),ptr=new T.Vector2(),cv=renderer.domElement;
