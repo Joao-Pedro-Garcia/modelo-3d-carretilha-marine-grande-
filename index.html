@@ -84,6 +84,18 @@ textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(
 #probList i{font-style:normal;font-weight:600}#probList i.resolvido{color:#1a8a3a}#probList i.aberto{color:#d0302a}
 #probList li.empty{display:block;color:var(--mute);border:0}
 aside{overflow-y:auto}.fn{margin:0;font-size:14px;color:var(--mute)}#autoCtl[hidden],#freeNote[hidden]{display:none}#list{flex:none;max-height:60vh}
+/* compact overlays so the 3D view gets the room */
+#hud{left:12px;top:8px;right:60px}#hud h1{font-size:clamp(16px,1.8vw,22px)}#hud p{font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tray{top:58px;left:12px;right:12px;gap:4px}#tray button{min-height:30px;font-size:12.5px;padding:0 9px;border-radius:8px}
+#now{left:12px;bottom:12px;max-width:400px;padding:7px 10px;border-radius:10px;box-shadow:0 4px 16px #0002;opacity:.94}
+#now b{font-size:15px}#now small{font-size:11.5px}#now .d{font-size:12.5px;margin-top:2px;line-height:1.35}#now .x{font-size:12px;margin-top:2px}#bar{height:4px;margin-top:6px}
+#msg{left:auto;right:12px;top:10px;transform:none;max-width:300px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;background:#0d1117d9;color:#fff;border-left:3px solid var(--acc);text-align:left;pointer-events:none;z-index:4}
+#fsBtn{position:absolute;right:12px;bottom:12px;z-index:3;min-height:36px;padding:0 10px;font-size:13px;background:var(--panel);box-shadow:0 2px 8px #0003}
+/* full screen: only the reel */
+body.full aside{display:none}body.full #app{grid-template-columns:minmax(0,1fr);height:100vh}
+body.full #stage{position:fixed;inset:0;z-index:50}
+body.full #hud,body.full #tray,body.full #now,body.full #fsBtn,body.full #tip{display:none}
+#stage:fullscreen #hud,#stage:fullscreen #tray,#stage:fullscreen #now,#stage:fullscreen #fsBtn{display:none}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#list{max-height:60vh}#now{padding:10px 12px}#now b{font-size:16px}}
 @media(max-width:600px){#now .d{display:none}#hud p{display:none}#tray{top:56px}}
 @media(prefers-reduced-motion:reduce){#tray button.pulse{animation:none}}
@@ -99,6 +111,7 @@ aside{overflow-y:auto}.fn{margin:0;font-size:14px;color:var(--mute)}#autoCtl[hid
     <div id="msg"></div>
     <div id="now"><small id="nowN">Passo 0 de 0</small><b id="nowT">Peças na bancada</b><div class="d" id="nowD">Aperte Montar para começar.</div><div class="x" id="nowX"></div><div id="bar"><i></i></div></div>
     <div id="tip"></div>
+    <button id="fsBtn" title="Só a carretilha na tela. Para sair, aperte Esc">⛶ Tela cheia</button>
     <div id="modal" hidden><div class="card"><h2>Como você quer montar?</h2><p>Dá para trocar depois no painel.</p>
       <button id="chProf"><b>Professor</b><span>Eu te guio passo a passo, na ordem do vídeo: mostro a peça certa, onde ela encaixa e qual ferramenta usar.</span></button>
       <button id="chLivre"><b>Mover livremente</b><span>Você pega qualquer peça e ferramenta, na ordem que quiser.</span></button></div></div>
@@ -712,7 +725,7 @@ function pickTool(k){activeTool=activeTool===k?null:k;ui();if(activeTool)toast(`
 $('tools').innerHTML=Object.keys(TOOLS).map(k=>{const st=S.map((s,i)=>s.needs.includes(k)?i+1:0).filter(Boolean);
   return `<li data-t="${k}"><b>${TOOLS[k][1]}</b><span>passo${st.length>1?'s':''} ${st.join(', ')}</span></li>`}).join('');
 let hlT;function hl(k){[...tray.children].forEach(b=>b.classList.toggle('pulse',b.dataset.t===k));clearTimeout(hlT);hlT=setTimeout(()=>[...tray.children].forEach(b=>b.classList.remove('pulse')),2500)}
-let toastT;function toast(t,ms=3600){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',ms)}
+let toastT;function toast(t,ms=3000){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>m.style.display='none',ms)}
 const toolNames=s=>s&&s.needs.length?s.needs.map(k=>TOOLS[k][1]).join(', '):'só as mãos';
 function lesson(nx){const aux=nx.aux.filter(k=>!(nx.tool===k)).map(k=>TOOLS[k][1].toLowerCase());
   const tip=aux.length?` No vídeo ele usa ${aux.join(' e ')} aqui: arraste do tapete até a peça.`:'';
@@ -993,6 +1006,14 @@ function resetReel(){closeDiag();playing=0;setInstant(N);toast('Carretilha de vo
 $('probReset').onclick=resetReel;
 renderProblems();
 
+/* full screen: the 3D view alone; leave with Esc or the device's own exit */
+function enterFull(){document.body.classList.add('full');const r=stage.requestFullscreen||stage.webkitRequestFullscreen;
+  if(r){try{const p=r.call(stage);if(p&&p.catch)p.catch(()=>{})}catch(e){}}setTimeout(resize,60);toast('Tela cheia. Para sair, aperte Esc.',2500)}
+function leaveFull(){document.body.classList.remove('full');setTimeout(resize,60)}
+$('fsBtn').onclick=enterFull;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)leaveFull()});
+document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)leaveFull()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!document.fullscreenElement)leaveFull()});
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();if(cam===camO)fitOrtho()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
