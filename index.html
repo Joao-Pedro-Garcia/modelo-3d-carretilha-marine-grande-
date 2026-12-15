@@ -848,8 +848,12 @@ const isFast=b=>!!(b.tool&&b.tool!=='eclip');
 const far=(b,d)=>Math.max(b.min.dot(d),b.max.dot(d));
 // a part on a subassembly that sits in the frame can only leave the way the subassembly leaves
 const outDir=s=>s.g!=='F'&&mounted[s.g]&&Math.abs(s.a.x)>0.5?offs[s.g].clone().normalize():s.a;
+// a part threaded on another (washer on a shaft, gear on its sleeve) holds it in
+function surrounds(B,A,d){const ax=Math.abs(d.x)>0.5?'x':Math.abs(d.y)>0.5?'y':'z';
+  const cB=B.getCenter(new T.Vector3()).dot(d),cA=A.getCenter(new T.Vector3()).dot(d); // only what sits further out along the way it leaves
+  return cB>cA+0.05&&['x','y','z'].every(c=>c===ax?B.min[c]<A.max[c]-0.01&&B.max[c]>A.min[c]+0.01:B.min[c]<=A.min[c]+0.02&&B.max[c]>=A.max[c]-0.02)}
 function blockers(s){const i=S.indexOf(s),d=outDir(s),sw=sweep(shrink(s.fbox),d),fs=far(s.fbox,d);
-  return partsOnly.filter(b=>b!==s&&S.indexOf(b)>i&&inPlace(b)&&(b.g===s.g||mountedOf(b.g)&&mountedOf(s.g))&&(far(b.fbox,d)>fs+0.01&&shrink(b.fbox).intersectsBox(sw)||isFast(b)&&b.fbox.intersectsBox(s.fbox)))}
+  return partsOnly.filter(b=>b!==s&&S.indexOf(b)>i&&inPlace(b)&&(b.g===s.g||mountedOf(b.g)&&mountedOf(s.g))&&(far(b.fbox,d)>fs+0.01&&shrink(b.fbox).intersectsBox(sw)||isFast(b)&&b.fbox.intersectsBox(s.fbox)||surrounds(b.fbox,s.fbox,d)))}
 function groupBlockers(g){const ms=S.indexOf(mountStep[g]),box=new T.Box3();partsOnly.forEach(p=>{if(p.g===g&&inPlace(p)&&!FIX.has(p.n))box.union(shrink(p.fbox))});
   const d=offs[g].clone().normalize(),sw=sweep(box,d,9),fs=far(box,d);
   return partsOnly.filter(b=>S.indexOf(b)>ms&&inPlace(b)&&(b.g===g?FIX.has(b.n):mountedOf(b.g)&&far(b.fbox,d)>fs+0.01&&shrink(b.fbox).intersectsBox(sw)))}
