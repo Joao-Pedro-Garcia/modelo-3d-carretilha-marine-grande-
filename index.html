@@ -72,6 +72,18 @@ summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-heig
 #list button.cur{background:var(--blue2);outline:2px solid var(--blue)}
 #list button.mnt span:last-child{font-weight:600}
 .note{font-size:12.5px;color:var(--mute);padding:8px 16px 0;margin:0}
+textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+#diagBox{margin-top:10px;border:2px solid #ff3b30;border-radius:12px;padding:10px}#diagBox[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dh small{color:var(--mute);white-space:nowrap}
+#diagSteps{margin:6px 0 8px;padding-left:22px;font-size:13.5px;max-height:22vh;overflow:auto}
+#diagSteps li.ok{color:var(--mute);text-decoration:line-through}#diagSteps em{font-style:normal;color:var(--blue);font-size:12px}
+#probList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;max-height:28vh;overflow:auto}
+#probList li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:13.5px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+#probList li.cur{border-color:#ff3b30}#probList li span{display:block;color:var(--mute);font-size:12.5px}
+#probList li button{min-height:36px;font-size:13.5px;padding:0 10px}
+#probList i{font-style:normal;font-weight:600}#probList i.resolvido{color:#1a8a3a}#probList i.aberto{color:#d0302a}
+#probList li.empty{display:block;color:var(--mute);border:0}
+aside{overflow-y:auto}#list{flex:none;max-height:60vh}
 @media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#list{max-height:60vh}#now{padding:10px 12px}#now b{font-size:16px}}
 @media(max-width:600px){#now .d{display:none}#hud p{display:none}#tray{top:56px}}
 @media(prefers-reduced-motion:reduce){#tray button.pulse{animation:none}}
@@ -113,6 +125,15 @@ summary{font-size:13px;font-weight:600;color:var(--mute);cursor:pointer;min-heig
     <div class="sec">
       <h2>Modo</h2>
       <div class="row"><button id="mProf" class="big">Professor</button><button id="mLivre" class="big">Mover livremente</button></div>
+    </div>
+    <div class="sec" id="probSec">
+      <h2>Problema da minha carretilha</h2>
+      <textarea id="probTxt" rows="2" placeholder="Conte o defeito. Ex.: a manivela volta para trás quando o peixe puxa"></textarea>
+      <div class="row" style="margin-top:6px"><button id="probGo" class="big">Achar o problema</button><button id="probReset" class="big" title="Tira o defeito e deixa a carretilha montada e perfeita">Carretilha sem defeito</button></div>
+      <select id="probPick" style="margin-top:6px" aria-label="Escolher o defeito"></select>
+      <div id="diagBox" hidden><div class="dh"><b id="diagT"></b><small id="diagS"></small></div><ol id="diagSteps"></ol>
+        <div class="row"><button id="diagFix" class="big" hidden></button><button id="diagDo" class="big">Fazer este passo por mim</button></div></div>
+      <details open style="margin-top:8px"><summary>Problemas salvos</summary><ul id="probList"></ul></details>
     </div>
     <div class="sec">
       <h2>Câmera</h2>
@@ -694,12 +715,14 @@ function lesson(nx){const aux=nx.aux.filter(k=>!(nx.tool===k)).map(k=>TOOLS[k][1
   if(nx.st==='wait')return `Agora aperte: pegue a ${TOOLS[nx.tool][1].toLowerCase()} no tapete de ferramentas (seta) e arraste até a peça. ${nx.d}`;
   return `Pegue a peça marcada pela seta amarela e arraste até a cópia azul, ou clique nela. ${nx.d}${tip}`}
 function clearGhost(){ghost.clear();ghost.userData.s=null}
+let diagCur=null;
 function guide(nx){arrowObjA=arrowObjB=null;
+  if(diag){if(anim&&anim.kind!=='settle'){if(!drag)clearGhost();return}diagGuide(diagCur);return}
   if(mode!=='prof'||!nx||playing||(anim&&anim.kind!=='settle')){if(!drag)clearGhost();return}
   if(nx.mount){arrowObjA=groupBase[nx.g].obj;if(!drag)clearGhost()}
   else if(nx.st==='wait'){arrowObjA=nx.obj;arrowObjB=activeTool===nx.tool?null:restTools[nx.tool].obj;if(!drag)clearGhost()}
   else{arrowObjA=nx.obj;if(!drag&&ghost.userData.s!==nx)showGhost(nx)}}
-function setMode(m){mode=m;try{localStorage.setItem('reel-mode',m)}catch(e){}ghost.clear();ghost.userData.s=null;$('modal').hidden=true;
+function setMode(m){if(m==='prof'&&diag)closeDiag(true);mode=m;try{localStorage.setItem('reel-mode',m)}catch(e){}ghost.clear();ghost.userData.s=null;$('modal').hidden=true;
   toast(m==='prof'?'Modo professor: siga a seta amarela.':'Modo livre: nada se mexe sozinho, só você monta.');ui()}
 $('mProf').onclick=()=>setMode('prof');$('mLivre').onclick=()=>setMode('livre');
 $('chProf').onclick=()=>setMode('prof');$('chLivre').onclick=()=>setMode('livre');
@@ -710,18 +733,22 @@ function ui(){
   $('boom').textContent=exploded()?'Juntar as peças':'Explodir';
   $('nowN').textContent=`${k} de ${N} montados`+(s?` · vídeo ${s.t}`:'');
   $('nowT').textContent=anim&&anim.boom?(anim.kind==='explode'?'Vista explodida':'Juntando as peças'):s?s.n:exploded()?'Vista explodida':'Peças na bancada';
-  $('nowD').textContent=anim&&anim.boom||(!s&&exploded())?'As peças saem na ordem de desmontagem: a mais afastada é a primeira que sai. Passe o mouse para ver o número de cada uma.':s?s.d:mode==='prof'?'Clique na peça marcada ou aperte Montar.':'Arraste as peças até a carretilha e as ferramentas até as peças.';
-  $('nowX').textContent=auto&&!(anim&&anim.boom)?(nx?`Próxima: ${nx.n} · ferramentas: ${toolNames(nx)}`:'Carretilha completa.'):(mode==='prof'?'':(k===N?'Carretilha completa.':s&&s.obj?{park:'Na bancada',loose:'Solta',wait:'Encaixada, falta apertar',in:'Montada'}[s.st]:''));
+  $('nowD').textContent=anim&&anim.boom||(!s&&exploded())?'As peças saem na ordem de desmontagem: a mais afastada é a primeira que sai. Passe o mouse para ver o número de cada uma.':s?(mode!=='prof'&&auto?'':s.d):mode==='prof'?'Clique na peça marcada ou aperte Montar.':'Arraste as peças até a carretilha e as ferramentas até as peças.';
+  $('nowX').textContent=auto&&!(anim&&anim.boom)?(mode!=='prof'?(playing===1?'Montando…':playing===-1?'Desmontando…':''):nx?`Próxima: ${nx.n} · ferramentas: ${toolNames(nx)}`:'Carretilha completa.'):(mode==='prof'?'':(k===N?'Carretilha completa.':s&&s.obj?{park:'Na bancada',loose:'Solta',wait:'Encaixada, falta apertar',in:'Montada'}[s.st]:''));
   if(mode==='prof'&&!auto){const i=S.indexOf(nx);
     $('nowN').textContent=nx?`Professor · passo ${i+1} de ${N} · ${k} montados`:`Professor · ${k} de ${N} montados`;
     $('nowT').textContent=nx?nx.n:'Parabéns, carretilha montada!';
     $('nowD').textContent=nx?lesson(nx):'Você montou todas as peças na ordem do vídeo. Aperte Desmontar para ver ao contrário, ou mude para o modo livre.';
     if(nx){const [m,sec]=nx.t.split(':').map(Number);$('nowX').innerHTML=`Ferramentas: ${esc(toolNames(nx))} · <a href="https://youtu.be/Ejav1F5xTLA?t=${m*60+sec}" target="_blank" rel="noopener">ver no vídeo em ${nx.t}</a>`}}
+  diagCur=diagUI();
+  if(diag){const d=diag;$('nowN').textContent=`Conserto · ${d.f.t}`;
+    if(diagCur){const [a,b]=diagText(diagCur);$('nowT').textContent=a;$('nowD').textContent=b}else{$('nowT').textContent='Problema resolvido!';$('nowD').textContent=`${d.f.fix}. A carretilha está montada de novo. Aperte "Carretilha sem defeito" para recomeçar ou abra outro problema salvo.`}
+    $('nowX').textContent=diagCur&&diagCur.act==='resolver'?'':`Causa: ${d.f.cause}`}
   guide(nx);
   $('mProf').classList.toggle('on',mode==='prof');$('mLivre').classList.toggle('on',mode!=='prof');
   $('bar').firstChild.style.width=(k/N*100)+'%';
   $('play').textContent=playing===1?'Pausar':'Montar';$('rev').textContent=playing===-1?'Pausar':'Desmontar';
-  const need=new Set(mode==='prof'||auto?[...(nx?nx.needs:[]),...(anim&&anim.s?anim.s.needs:[])]:[]);
+  const need=new Set(mode==='prof'&&!diag?[...(nx?nx.needs:[]),...(anim&&anim.s?anim.s.needs:[])]:[]);
   [...tray.children].forEach(b=>{b.classList.toggle('on',b.dataset.t===activeTool);b.classList.toggle('need',need.has(b.dataset.t))});
   [...$('tools').children].forEach(li=>li.classList.toggle('need',need.has(li.dataset.t)));
   renderer.domElement.style.cursor=activeTool?'crosshair':'';
@@ -795,12 +822,18 @@ function useTool(k,s,from){if(anim)return;const t=TOOLS[k],prof=mode==='prof';
 /* free disassembly: a part comes out only when nothing installed after it sits in its way, and screws must be loosened first */
 const inPlace=s=>s.st==='in'||s.st==='wait',mountedOf=g=>g==='F'||mounted[g];
 const FIX=new Set(['Parafuso recartilhado 1','Parafuso recartilhado 2']);
-const shrink=b=>b.clone().expandByScalar(-0.04),sweep=(b,d)=>b.clone().union(b.clone().translate(d.clone().multiplyScalar(30)));
-function blockers(s){const i=S.indexOf(s),sw=sweep(shrink(s.fbox),s.a);
-  return partsOnly.filter(b=>b!==s&&S.indexOf(b)>i&&inPlace(b)&&(b.g===s.g||mountedOf(b.g)&&mountedOf(s.g))&&shrink(b.fbox).intersectsBox(sw))}
+const shrink=b=>b.clone().expandByScalar(-0.04),sweep=(b,d,L=7)=>b.clone().union(b.clone().translate(d.clone().multiplyScalar(L)));
+// far side of a box along a direction: a blocker must reach further out than the part it holds in
+// fasteners (screws, nut, clip) hold whatever they pass through
+const isFast=b=>!!(b.tool&&b.tool!=='eclip');
+const far=(b,d)=>Math.max(b.min.dot(d),b.max.dot(d));
+// a part on a subassembly that sits in the frame can only leave the way the subassembly leaves
+const outDir=s=>s.g!=='F'&&mounted[s.g]&&Math.abs(s.a.x)>0.5?offs[s.g].clone().normalize():s.a;
+function blockers(s){const i=S.indexOf(s),d=outDir(s),sw=sweep(shrink(s.fbox),d),fs=far(s.fbox,d);
+  return partsOnly.filter(b=>b!==s&&S.indexOf(b)>i&&inPlace(b)&&(b.g===s.g||mountedOf(b.g)&&mountedOf(s.g))&&(far(b.fbox,d)>fs+0.01&&shrink(b.fbox).intersectsBox(sw)||isFast(b)&&b.fbox.intersectsBox(s.fbox)))}
 function groupBlockers(g){const ms=S.indexOf(mountStep[g]),box=new T.Box3();partsOnly.forEach(p=>{if(p.g===g&&inPlace(p)&&!FIX.has(p.n))box.union(shrink(p.fbox))});
-  const sw=sweep(box,offs[g].clone().normalize());
-  return partsOnly.filter(b=>S.indexOf(b)>ms&&inPlace(b)&&(b.g===g?FIX.has(b.n):mountedOf(b.g)&&shrink(b.fbox).intersectsBox(sw)))}
+  const d=offs[g].clone().normalize(),sw=sweep(box,d,9),fs=far(box,d);
+  return partsOnly.filter(b=>S.indexOf(b)>ms&&inPlace(b)&&(b.g===g?FIX.has(b.n):mountedOf(b.g)&&far(b.fbox,d)>fs+0.01&&shrink(b.fbox).intersectsBox(sw)))}
 function shake(s){const o=s.obj,base=o.position.clone();let k=0;const sh=()=>{k++;o.position.x=base.x+Math.sin(k*1.4)*0.1*(1-k/16);if(k<16)requestAnimationFrame(sh);else o.position.copy(base)};sh()}
 const nameList=l=>{const n=[...new Set(l.map(b=>b.n.toLowerCase()))];return n.length>3?n.slice(0,3).join(', ')+' e mais '+(n.length-3):n.join(', ').replace(/, ([^,]*)$/,' e $1')};
 function canTake(s,whole){
@@ -846,6 +879,114 @@ cv.addEventListener('pointerleave',()=>$('tip').style.display='none');
 cv.addEventListener('dblclick',e=>{const h=pickHit(e);if(h)flyTo(cam.position.clone().sub(controls.target).setLength(8).add(h.p).toArray(),h.p.toArray(),0.7)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
+/* ---------- problem of my reel: diagnose, show the defect, guide only the needed disassembly, fix, reassemble ---------- */
+const FAULTS=[
+ {id:'antirev',t:'Manivela volta para trás',kw:['volta','tras','contrario','anti','reverso','desanda','escapa','retorna','gira sozinha'],part:'Rolamento anti-reverso de roletes',look:'dirty',
+  cause:'Os roletes do rolamento anti-reverso estão sujos de graxa velha e escorregam.',fix:'Limpar e lubrificar o rolamento',fixd:'Lave os roletes com desengraxante, seque e pingue óleo fino. Se continuar falhando, troque o rolamento.'},
+ {id:'dragpat',t:'Freio (drag) patina e não segura',kw:['freio','drag','patina','nao segura','solta linha','escorrega','fraco','estrela','perde peixe'],part:'Arruela de fricção de carbono',look:'worn',
+  cause:'A arruela de fricção de carbono está gasta e lisa.',fix:'Trocar a arruela de carbono',fixd:'Coloque uma arruela de carbono nova e passe uma camada fina de graxa própria para drag.'},
+ {id:'dragtr',t:'Freio dá trancos ou trava',kw:['tranco','trava','engasga','solavanco','pula','agarra','trancando'],part:'Arruela de fricção de carbono',look:'dirty',
+  cause:'A arruela de carbono está seca e com sujeira grudada, por isso o freio solta aos trancos.',fix:'Limpar e engraxar a arruela',fixd:'Limpe a arruela e a coroa e aplique graxa de drag nos dois lados da arruela.'},
+ {id:'click',t:'Clique do carretel não faz barulho',kw:['clique','click','alarme','catraca','tic','nao faz barulho','mudo','sem barulho'],part:'Mola do clique',look:'broken',
+  cause:'A mola do clique quebrou e a lingueta não encosta mais na engrenagem.',fix:'Trocar a mola do clique',fixd:'Encaixe uma mola nova no pino da lingueta, com a pinça.'},
+ {id:'lw',t:'Guia de linha não anda ou trava',kw:['guia','embola','nao anda','vai e vem','distribui','sem fim','levelwind','acumula','um lado','carrinho'],part:'Eixo sem-fim',look:'dirty',
+  cause:'O eixo sem-fim está com sujeira e graxa seca nos sulcos, travando o carro do guia.',fix:'Limpar e engraxar o sem-fim',fixd:'Escove os sulcos do sem-fim, limpe o tubo e passe graxa leve.'},
+ {id:'gear',t:'Barulho ou rangido ao girar a manivela',kw:['barulho','range','rangendo','ruido','chiado','arranha','engrenagem','coroa','aspero','pesada','duro'],part:'Engrenagem principal (coroa)',look:'dirty',
+  cause:'A coroa está seca e com sujeira entre os dentes.',fix:'Limpar e engraxar a coroa',fixd:'Limpe os dentes com cotonete e aplique graxa nova na coroa e no pinhão.'},
+ {id:'nut',t:'Manivela com folga',kw:['folga','bamba','balanca','frouxa','mexendo','manivela solta','jogo'],part:'Porca sextavada',look:'loose',
+  cause:'A porca da manivela afrouxou.',fix:'Reapertar a porca com a chave de boca',fixd:'Arraste a chave de boca até a porca para apertar.'},
+ {id:'clutch',t:'Botão de desengate não volta ou não engata',kw:['botao','embreagem','desengate','polegar','nao engata','nao volta','clutch','garfo','nao solta'],part:'Mola do garfo 1',look:'broken',
+  cause:'Uma das molas do garfo do pinhão quebrou, por isso o pinhão não volta a engatar.',fix:'Trocar as molas do garfo',fixd:'Coloque molas novas nas duas colunas-guia.'},
+ {id:'tension',t:'Botão de tensão não regula o carretel',kw:['tensao','cabeleira','regula','botao de tensao','overrun','carretel solto','dispara'],part:'Calço branco de teflon',look:'worn',
+  cause:'O calço de teflon do botão de tensão está gasto.',fix:'Trocar o calço de teflon',fixd:'Coloque um calço novo e uma gota de óleo.'},
+ {id:'brake',t:'Carretel freia demais e o arremesso fica curto',kw:['arremesso curto','nao vai longe','carretel pesado','freia demais','centrifugo','sapata','carretel nao gira','curto'],part:'Sapata de freio 1',look:'dirty',via:['Tampa lateral esquerda'],
+  cause:'As sapatas do freio centrífugo estão sujas e grudando.',fix:'Limpar as sapatas do freio',fixd:'Limpe as sapatas e o anel de freio. Não use óleo nessas peças.'},
+];
+const byName=n=>partsOnly.find(s=>s.n===n);
+const isBase=s=>s.g!=='F'&&groupBase[s.g]===s;
+const deps=s=>isBase(s)&&mounted[s.g]?groupBlockers(s.g):blockers(s);
+const removed=s=>isBase(s)?!mounted[s.g]:!inPlace(s);
+const backIn=s=>s.st==='in'&&(!isBase(s)||mounted[s.g]);
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function localMatch(txt){const n=norm(txt);let best=null,bs=0;for(const f of FAULTS){let sc=0;for(const k of f.kw)if(n.includes(k))sc+=k.length;if(sc>bs){bs=sc;best=f}}return best}
+const defMat={dirty:P({color:0x4a3418,roughness:0.95,metalness:0.1,emissive:0x5a0c00}),worn:P({color:0x5c5f63,roughness:1,metalness:0.2,emissive:0x5a0c00}),broken:P({color:0x7a2a1c,roughness:0.7,metalness:0.4,emissive:0x6a0c00})};
+let diag=null;
+function setDefect(s,on){s.obj.traverse(o=>{if(!o.isMesh||o.userData.proxy)return;if(on){if(!o.userData.mat0)o.userData.mat0=o.material;o.material=defMat[on]||defMat.dirty}else if(o.userData.mat0){o.material=o.userData.mat0;o.userData.mat0=null}})}
+function planFor(f){const t=byName(f.part),need=new Set(),visit=s=>{for(const b of deps(s))if(!need.has(b)){need.add(b);visit(b)}};
+  visit(t);for(const v of f.via||[]){const p=byName(v);if(!need.has(p)){need.add(p);visit(p)}}
+  const out=[...need].sort((a,b)=>S.indexOf(b)-S.indexOf(a));if(f.look!=='loose')out.push(t);return out}
+function openDiag(rec){const f=FAULTS.find(x=>x.id===rec.fault);if(!f)return;closeDiag(true);playing=0;
+  if(mode==='prof'){mode='livre';try{localStorage.setItem('reel-mode','livre')}catch(e){}}
+  setInstant(N);const t=byName(f.part);
+  if(f.look==='loose'){t.obj.position.copy(waitWorld(t).sub(t.group.position));t.st='wait';t.obj.rotation.x+=0.4}else setDefect(t,f.look);
+  diag={rec,f,t,plan:planFor(f),phase:'desmontar',fixed:false};rec.status=rec.status==='resolvido'?'resolvido':'aberto';saveRec(rec);
+  if(camMode==='Geral'||camMode==='Explodida')setCam('Carretilha');
+  toast('Defeito colocado na carretilha. Siga a seta vermelha: só o que precisa ser desmontado.',5000);renderProblems();ui()}
+function closeDiag(keep){if(diag){setDefect(diag.t,false)}diag=null;arrowMat.color.setHex(0xffb020);if(!keep){renderProblems();ui()}}
+function diagNext(){if(!diag)return null;const d=diag;
+  if(d.phase==='desmontar'){const n=d.plan.find(s=>!removed(s));if(n)return {s:n,act:'tirar'};d.phase='resolver'}
+  if(d.phase==='resolver'){if(d.f.look==='loose'?d.t.st==='in':d.fixed){d.phase='montar';d.fixed=true}else return {s:d.t,act:'resolver'}}
+  if(d.phase==='montar'){const n=d.plan.slice().reverse().find(s=>!backIn(s));if(n)return {s:n,act:'por'};
+    d.phase='feito';d.rec.status='resolvido';d.rec.done=Date.now();saveRec(d.rec);renderProblems();toast('Problema resolvido e carretilha montada de novo!',5000)}
+  return null}
+function fixNow(){const d=diag;if(!d||d.phase!=='resolver'||d.f.look==='loose')return;setDefect(d.t,false);d.fixed=true;
+  const o=d.t.obj,b=o.scale.clone();let k=0;const pop=()=>{k++;o.scale.copy(b).multiplyScalar(1+0.25*Math.sin(k/20*PI));if(k<20)requestAnimationFrame(pop);else o.scale.copy(b)};pop();
+  toast(`Feito: ${d.f.fix.toLowerCase()}. Agora monte de volta.`,4500);ui()}
+function doStep(){if(anim||!diag)return;const nx=diagNext();if(!nx)return;const s=nx.s;
+  if(nx.act==='tirar'){if(isBase(s))begin('unmount',mountStep[s.g],{user:true});else if(s.st==='in'&&s.tool)begin('loosen',s,{user:true});else begin('back',s,{user:true})}
+  else if(nx.act==='resolver'){if(diag.f.look==='loose')begin('tight',s,{user:true});else fixNow()}
+  else{if(isBase(s)&&!mounted[s.g]&&s.st==='in')begin('mount',mountStep[s.g],{user:true});else if(s.st==='wait')begin('tight',s,{user:true});else{s._toWait=!!s.tool;begin('fly',s,{toWait:!!s.tool,user:true})}}}
+function diagText(nx){const s=nx.s,tl=s.tool?TOOLS[s.tool][1].toLowerCase():'';
+  if(nx.act==='tirar'){if(isBase(s))return [`Tire o conjunto: ${s.n}`,'Arraste a peça marcada para puxar o conjunto inteiro para fora da armação.'];
+    if(s.st==='in'&&s.tool)return [`Solte: ${s.n}`,`Arraste a ${tl} do tapete até a peça marcada. Depois puxe a peça.`];
+    if(s===diag.t)return [`Tire a peça com defeito: ${s.n}`,'Arraste a peça vermelha para fora para ver o problema.'];
+    return [`Tire: ${s.n}`,'Arraste a peça marcada para fora da carretilha.']}
+  if(nx.act==='resolver')return [`Achou! ${diag.f.cause}`,`${diag.f.fixd}`+(diag.f.look==='loose'?'':' Aperte "Consertar" quando terminar.')];
+  if(isBase(s)&&!mounted[s.g])return [`Recoloque o conjunto: ${s.n}`,'Arraste o conjunto de volta até a armação.'];
+  if(s.st==='wait')return [`Aperte: ${s.n}`,`Arraste a ${tl} até a peça.`];
+  return [`Recoloque: ${s.n}`,'Arraste a peça até a cópia azul na carretilha.']}
+function diagGuide(nx){arrowMat.color.setHex(0xff3b30);arrowObjA=arrowObjB=null;if(!nx){if(!drag)clearGhost();return}
+  const s=nx.s;arrowObjA=s.obj;
+  if((nx.act==='tirar'&&s.st==='in'&&s.tool&&!isBase(s))||(nx.act==='por'&&s.st==='wait')||(nx.act==='resolver'&&diag.f.look==='loose'))arrowObjB=activeTool===s.tool?null:restTools[s.tool].obj;
+  if(nx.act==='por'&&!isBase(s)&&s.st!=='wait'&&s.st!=='in'){if(!drag&&ghost.userData.s!==s)showGhost(s)}else if(!drag)clearGhost()}
+function diagUI(){const box=$('diagBox');if(!diag){box.hidden=true;return null}box.hidden=false;const nx=diagNext();
+  const tot=diag.plan.length*2+1,done=diag.plan.filter(removed).length+(diag.phase==='montar'||diag.phase==='feito'?1+diag.plan.filter(backIn).length:0);
+  $('diagT').textContent=diag.f.t;$('diagS').textContent=diag.phase==='feito'?'Resolvido':`Passo ${Math.min(tot,done+1)} de ${tot}`;
+  $('diagFix').hidden=!(diag.phase==='resolver'&&diag.f.look!=='loose');$('diagFix').textContent='Consertar: '+diag.f.fix.toLowerCase();
+  $('diagDo').hidden=!nx;
+  $('diagSteps').innerHTML=diag.plan.map(s=>`<li class="${removed(s)?'ok':''}">${s===diag.t?'<b>':''}${esc(s.n)}${s===diag.t?'</b>':''}${s.tool?` <em>${esc(TOOLS[s.tool][0])}</em>`:''}</li>`).join('');
+  return nx}
+// saved problems: this browser (localStorage) and, when the page runs as an artifact, the viewer's private storage
+const PKEY='reel-problems';let probs=[];try{probs=JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){}
+let dbRef=null,dbUser=null;
+function saveLocal(){try{localStorage.setItem(PKEY,JSON.stringify(probs))}catch(e){}}
+function saveRec(r){r.upd=Date.now();if(!probs.includes(r))probs.unshift(r);saveLocal();if(dbRef)dbRef.doc(`data/users/${dbUser}/${r.id}`).set(r).catch(()=>{})}
+function delRec(r){probs=probs.filter(x=>x!==r);saveLocal();if(dbRef)dbRef.doc(`data/users/${dbUser}/${r.id}`).delete().catch(()=>{});if(diag&&diag.rec===r)resetReel();renderProblems()}
+(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+  const snap=await db.collection(`data/users/${id}`).get();dbRef=db;dbUser=id;
+  for(const d of snap.docs){const r={...d.data()};const i=probs.findIndex(x=>x.id===r.id);if(i<0)probs.push(r);else if((r.upd||0)>(probs[i].upd||0))probs[i]=r}
+  for(const r of probs)if(!snap.docs.some(d=>d.data().id===r.id))db.doc(`data/users/${id}/${r.id}`).set(r).catch(()=>{});
+  probs.sort((a,b)=>b.id-a.id);saveLocal();renderProblems()}catch(e){}})();
+function renderProblems(){const ul=$('probList');
+  ul.innerHTML=probs.length?probs.map((r,i)=>{const f=FAULTS.find(x=>x.id===r.fault);return `<li class="${diag&&diag.rec===r?'cur':''}"><div><b>${esc(f?f.t:'?')}</b><span>“${esc(r.text)}” · ${new Date(r.id).toLocaleDateString('pt-BR')} · <i class="${r.status}">${r.status==='resolvido'?'resolvido':'aberto'}</i></span></div><button data-o="${i}">Abrir</button><button data-x="${i}" aria-label="Apagar">Apagar</button></li>`}).join(''):'<li class="empty">Nenhum problema salvo ainda.</li>'}
+$('probList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)openDiag(probs[+b.dataset.o]);else if(b.dataset.x&&confirm('Apagar este problema salvo?'))delRec(probs[+b.dataset.x])};
+$('probPick').innerHTML='<option value="">Ou escolha o defeito da lista…</option>'+FAULTS.map(f=>`<option value="${f.id}">${esc(f.t)}</option>`).join('');
+function newProblem(text,fid,why){const r={id:Date.now(),text:text||FAULTS.find(f=>f.id===fid).t,fault:fid,why:why||'',status:'aberto'};saveRec(r);openDiag(r)}
+$('probPick').onchange=e=>{const v=e.target.value;if(!v)return;e.target.value='';if(diag&&diag.rec&&diag.phase==='desmontar'&&diag.plan.every(s=>!removed(s))&&$('probTxt').value.trim()===diag.rec.text){diag.rec.fault=v;openDiag(diag.rec)}else newProblem($('probTxt').value.trim(),v)};
+$('probGo').onclick=async()=>{const txt=$('probTxt').value.trim();if(!txt){toast('Escreva o que está acontecendo com a sua carretilha.');$('probTxt').focus();return}
+  const btn=$('probGo');btn.disabled=true;btn.textContent='Analisando…';let f=null,why='';
+  try{const sample=window.claude&&claude.use?await claude.use('sample'):null;
+    if(sample){const cat=FAULTS.map(x=>`${x.id}: ${x.t} (causa provável: ${x.cause})`).join('\n');
+      const r=await sample.json(`Você é um técnico de carretilhas de pesca (carretilha de perfil baixo/redonda Marine Sports Caster 400). Um pescador descreveu o defeito da carretilha dele. Escolha, no catálogo abaixo, o defeito que melhor explica a descrição.\n\nCatálogo:\n${cat}\n\nDescrição do pescador: """${txt}"""\n\nResponda só com JSON: {"id": "<id do catálogo>", "motivo": "<uma frase curta em português explicando por que>"}`,{modelTier:'quick'});
+      f=FAULTS.find(x=>x.id===(r&&r.id));why=r&&typeof r.motivo==='string'?r.motivo.slice(0,240):''}}catch(e){}
+  if(!f)f=localMatch(txt);btn.disabled=false;btn.textContent='Achar o problema';
+  if(!f){toast('Não reconheci esse defeito. Escolha o mais parecido na lista abaixo.',5000);$('probPick').focus();return}
+  newProblem(txt,f.id,why);if(why)toast(`${f.t}: ${why}`,6000)};
+$('diagDo').onclick=doStep;$('diagFix').onclick=fixNow;
+function resetReel(){closeDiag();playing=0;setInstant(N);toast('Carretilha de volta ao normal, sem defeito.')}
+$('probReset').onclick=resetReel;
+renderProblems();
+
 /* ---------- loop ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camP.aspect=w/h;camP.updateProjectionMatrix();if(cam===camO)fitOrtho()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
@@ -855,11 +996,12 @@ function frameLoop(now){const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
   if(tween){tween.u=Math.min(1,tween.u+dt/tween.d);const v=ease(tween.u);cam.position.lerpVectors(tween.p0,tween.p1,v);controls.target.lerpVectors(tween.t0,tween.t1,v);if(tween.u>=1)tween=null}
   if(camMode==='Cinema'&&anim&&anim.s&&!tween){controls.target.lerp(anim.s.obj.position,0.04)}
   for(const k in restTools){if(tdrag&&tdrag.k===k)continue;const r=restTools[k];const y=r.home.y+(k===activeTool?0.7:0);r.obj.position.y+=(y-r.obj.position.y)*Math.min(1,dt*10)}
+  if(diag){const k=0.5+0.5*Math.sin(now/170);for(const m of Object.values(defMat))m.emissiveIntensity=k}
   placeArrow(arrowA,arrowObjA,now/1000);placeArrow(arrowB,arrowObjB,now/1000+0.4);
   controls.update();renderer.render(scene,cam);requestAnimationFrame(frameLoop)}
 setInstant(0);setCam('Geral');requestAnimationFrame(frameLoop);
-{let seen=null;try{seen=localStorage.getItem('reel-mode')}catch(e){}$('modal').hidden=!!seen}
-window.__reel={boom,get exploded(){return exploded()},S,setInstant,get done(){return nIn()},begin,clickPart,get anim(){return anim},get cam(){return cam},set tool(k){activeTool=k},setMode,useTool,restTools};
+$('modal').hidden=true;
+window.__reel={blk:n=>blockers(partsOnly.find(s=>s.n===n)).map(s=>s.n),get diag(){return diag},openDiag,newProblem,doStep,fixNow,resetReel,get probs(){return probs},boom,get exploded(){return exploded()},S,setInstant,get done(){return nIn()},begin,clickPart,get anim(){return anim},get cam(){return cam},set tool(k){activeTool=k},setMode,useTool,restTools};
 }
 </script>
 </body>
