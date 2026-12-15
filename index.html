@@ -620,7 +620,7 @@ function finishAnim(){const {kind,s}=anim,a=anim;anim=null;showTool();
   let partial=false;
   if(kind==='fly'){if(s._toWait){s.st='wait';s.group.attach(s.obj);s._toWait=false;partial=true;if(!playing)needTool(s)}else placeIn(s)}
   if(kind==='tight')placeIn(s);
-  if(kind==='loosen'){s.st='wait';s.group.attach(s.obj);partial=true}
+  if(kind==='loosen'){s.st='wait';s.group.attach(s.obj);partial=true;if(a.user)toast('Solta. Agora é só puxar a peça.')}
   if(kind==='back'){s.st=s._backTo||'park';s._backTo=null}
   if(kind==='settle'){if(s._settleTo==='in')placeIn(s);else if(s._settleTo==='wait'){s.st='wait';s.group.attach(s.obj);needTool(s)}else s.st='loose';s._settleTo=null}
   last=s;
@@ -706,7 +706,7 @@ $('chProf').onclick=()=>setMode('prof');$('chLivre').onclick=()=>setMode('livre'
 let lastCur=-1;
 function ui(){
   const k=nIn(),s=anim?anim.s:last,nx=S.find(x=>!isIn(x)&&!(anim&&anim.kind!=='back'&&anim.kind!=='unmount'&&x===anim.s)),auto=playing||(anim&&!['settle','tight'].includes(anim.kind)&&!anim.user);
-  $('hint').textContent=mode==='prof'?'Siga a seta amarela · arraste a peça até a cópia azul ou clique nela · fundo: girar, botão direito: mover, roda: zoom':'Arraste as peças e as ferramentas com o mouse · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar';
+  $('hint').textContent=mode==='prof'?'Siga a seta amarela · arraste a peça até a cópia azul ou clique nela · fundo: girar, botão direito: mover, roda: zoom':'Arraste as peças e as ferramentas · para desmontar, solte os parafusos com a ferramenta e puxe a peça · fundo: girar, botão direito: mover, roda: zoom, duplo clique: focar';
   $('boom').textContent=exploded()?'Juntar as peças':'Explodir';
   $('nowN').textContent=`${k} de ${N} montados`+(s?` · vídeo ${s.t}`:'');
   $('nowT').textContent=anim&&anim.boom?(anim.kind==='explode'?'Vista explodida':'Juntando as peças'):s?s.n:exploded()?'Vista explodida':'Peças na bancada';
@@ -751,7 +751,9 @@ const SNAP=1.1,SNAPG=1.8;
 let press=null,drag=null;
 const plane=new T.Plane(),hitV=new T.Vector3();
 const toolObjs=()=>Object.values(restTools).map(r=>r.obj);
-function toolHit(e){setPtr(e);const h=ray.intersectObjects(toolObjs(),true)[0];return h?h.object.userData.tool:null}
+// a tool counts only if no part is in front of it along the same ray
+function toolHit(e){setPtr(e);const h=ray.intersectObjects(toolObjs(),true)[0];if(!h)return null;
+  const p=ray.intersectObjects(pickables(),true).find(x=>!x.object.userData.proxy);return p&&p.distance<h.distance?null:h.object.userData.tool}
 function profAllows(s){const nx=S[nextIdx()];if(!nx)return false;if(s===nx)return true;return !!(nx.mount&&s.g===nx.g&&s.st==='in')}
 function refuse(s){const nx=S[nextIdx()];toast(nx?`Ainda não é essa (${s.n}). Primeiro: ${nx.n}. Siga a seta amarela.`:'Já está tudo montado.');
   if(s.st==='in')return;const o=s.obj,base=o.position.clone();let k=0;const sh=()=>{k++;o.position.x=base.x+Math.sin(k*1.4)*0.12*(1-k/16);if(k<16)requestAnimationFrame(sh);else o.position.copy(base)};sh()}
@@ -761,7 +763,7 @@ stage.addEventListener('pointerdown',e=>{press=null;if(e.target!==cv||e.button!=
   if(mode==='prof'&&!activeTool&&!profAllows(h.s)){press={x:e.clientX,y:e.clientY,deny:h.s};return}
   press={x:e.clientX,y:e.clientY,s:h.s,p:h.p.clone()}},true);
 addEventListener('pointermove',e=>{
-  if(press&&!drag&&!tdrag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5){if(press.tool){tdrag={k:press.tool};activeTool=press.tool;cv.style.cursor='grabbing';ui()}else if(press.s)startDrag(press,e)}
+  if(press&&!drag&&!tdrag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5){if(press.tool){tdrag={k:press.tool};activeTool=press.tool;cv.style.cursor='grabbing';ui()}else if(press.s){if(!startDrag(press,e))press.s=null}}
   if(tdrag){moveTool(e);return}
   if(drag){moveDrag(e);return}
   if(e.target===cv)hover(e)});
@@ -783,19 +785,37 @@ function moveTool(e){const r=restTools[tdrag.k].obj;setPtr(e);
 function useTool(k,s,from){if(anim)return;const t=TOOLS[k],prof=mode==='prof';
   if(tool3d[k]){
     if(!s.tool){toast(prof?`${s.n} não leva ${t[1].toLowerCase()}.`+(s.needs.length?` Usa: ${toolNames(s)}.`:''):'Essa ferramenta não serve nessa peça.');return}
+    if(s.st==='in'&&k===s.tool&&!prof){begin('loosen',s,{from,user:true});return}
     if(s.st!=='wait'){toast(s.st==='in'?'Essa peça já está apertada.':'Primeiro coloque a peça no lugar.');return}
     if(k!==s.tool){toast(prof?`Ferramenta errada. Essa peça pede ${TOOLS[s.tool][1].toLowerCase()}.`:'Essa ferramenta não serve nessa peça.');if(prof)hl(s.tool);return}
     if(prof&&!profAllows(s)){refuse(s);return}
     activeTool=null;begin('tight',s,{from,user:true});return}
   if(s.aux.includes(k))toast(`${t[1]} em ${s.n.toLowerCase()}.`);
   else toast(prof?`No vídeo, ${s.n.toLowerCase()} não usa ${t[1].toLowerCase()}.`:'Essa ferramenta não é usada nessa peça.')}
+/* free disassembly: a part comes out only when nothing installed after it sits in its way, and screws must be loosened first */
+const inPlace=s=>s.st==='in'||s.st==='wait',mountedOf=g=>g==='F'||mounted[g];
+const FIX=new Set(['Parafuso recartilhado 1','Parafuso recartilhado 2']);
+const shrink=b=>b.clone().expandByScalar(-0.04),sweep=(b,d)=>b.clone().union(b.clone().translate(d.clone().multiplyScalar(30)));
+function blockers(s){const i=S.indexOf(s),sw=sweep(shrink(s.fbox),s.a);
+  return partsOnly.filter(b=>b!==s&&S.indexOf(b)>i&&inPlace(b)&&(b.g===s.g||mountedOf(b.g)&&mountedOf(s.g))&&shrink(b.fbox).intersectsBox(sw))}
+function groupBlockers(g){const ms=S.indexOf(mountStep[g]),box=new T.Box3();partsOnly.forEach(p=>{if(p.g===g&&inPlace(p)&&!FIX.has(p.n))box.union(shrink(p.fbox))});
+  const sw=sweep(box,offs[g].clone().normalize());
+  return partsOnly.filter(b=>S.indexOf(b)>ms&&inPlace(b)&&(b.g===g?FIX.has(b.n):mountedOf(b.g)&&shrink(b.fbox).intersectsBox(sw)))}
+function shake(s){const o=s.obj,base=o.position.clone();let k=0;const sh=()=>{k++;o.position.x=base.x+Math.sin(k*1.4)*0.1*(1-k/16);if(k<16)requestAnimationFrame(sh);else o.position.copy(base)};sh()}
+const nameList=l=>{const n=[...new Set(l.map(b=>b.n.toLowerCase()))];return n.length>3?n.slice(0,3).join(', ')+' e mais '+(n.length-3):n.join(', ').replace(/, ([^,]*)$/,' e $1')};
+function canTake(s,whole){
+  if(!whole&&s.st==='in'&&s.tool){toast(mode==='prof'?`Está apertada. Solte com a ${TOOLS[s.tool][1].toLowerCase()} antes.`:'Está apertada: solte com a ferramenta antes de tirar.');shake(s);return false}
+  const bl=whole?(mounted[s.g]?groupBlockers(s.g):[]):inPlace(s)?blockers(s):[];
+  if(bl.length){toast(`Ainda está presa. Tire antes: ${nameList(bl)}.`,4500);shake(s);return false}
+  return true}
 function startDrag(p,e){const s=p.s;playing=0;
-  const whole=s.g!=='F'&&s.st==='in'&&(!mounted[s.g]||groupBase[s.g]===s);
+  const whole=s.g!=='F'&&s.st==='in'&&groupBase[s.g]===s;
+  if(!canTake(s,whole))return false;
   const n=cam.getWorldDirection(new T.Vector3());
   if(whole){const G=groups[s.g];mounted[s.g]=false;const a=s.obj.getWorldPosition(new T.Vector3()).sub(G.position);
     plane.setFromNormalAndCoplanarPoint(n,a);drag={group:s.g,a,tgt:a.clone()};if(mode==='prof')toast('Leve o conjunto até a armação para encaixar.')}
   else{scene.attach(s.obj);s.st='loose';s.exp=false;const F=finalWorld(s),off=s.obj.position.clone().sub(p.p);plane.setFromNormalAndCoplanarPoint(n,F.clone().sub(off));drag={s,off,tgt:F};showGhost(s)}
-  cv.style.cursor='grabbing';moveDrag(e);ui()}
+  cv.style.cursor='grabbing';moveDrag(e);ui();return true}
 const sv=new T.Vector3(),sw=new T.Vector3();
 function pxDist(a,b){sv.copy(a).project(cam);sw.copy(b).project(cam);return Math.hypot((sv.x-sw.x)*cv.clientWidth/2,(sv.y-sw.y)*cv.clientHeight/2)}
 function near(pos,tgt,r){return pos.distanceTo(tgt)<r||pxDist(pos,tgt)<34}

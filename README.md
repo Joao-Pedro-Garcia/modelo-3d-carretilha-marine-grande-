@@ -12,7 +12,7 @@ As 10 ferramentas ficam num tapete atrás da carretilha (câmera Ferramentas). C
 ## Mexer livremente
 - **Arrastar uma peça:** leve-a até a carretilha. Uma cópia azul mostra onde ela encaixa e fica verde quando está perto. Solte ali e ela encaixa; solte em outro lugar e ela cai na bancada.
 - **Clicar numa peça:** no modo livre só mostra o nome e a descrição; no modo professor a peça certa vai sozinha para o lugar.
-- **Tirar uma peça montada:** arraste-a para fora. Arrastar a placa de suporte, o carretel ou a ponte leva o conjunto inteiro, que encaixa de novo na armação.
+- **Desmontar livremente:** arraste qualquer peça montada para fora, na ordem que quiser, também do conjunto que está na bancada. Parafusos, porca e presilha precisam ser soltos antes com a ferramenta: arraste a ferramenta até a peça e ela desaperta. Uma peça que ainda tem outra na frente (por exemplo, a tampa com os parafusos) não sai, e a página diz o que tirar antes. Arrastar a placa de suporte, o carretel ou a ponte leva o conjunto inteiro.
 - **Parafusos, porca e presilha:** entram soltos. Arraste a ferramenta certa do tapete até a peça, ou escolha a ferramenta na barra do alto e clique na peça. Com a ferramenta errada, ela não aperta (no modo professor a página diz qual é a certa).
 - **Câmera:** arraste o fundo para girar, use o botão direito para mover, a roda para zoom e o duplo clique para focar numa peça.
 - **Teclado:** Espaço monta ou pausa, as setas avançam ou voltam uma peça e Esc larga a ferramenta.
