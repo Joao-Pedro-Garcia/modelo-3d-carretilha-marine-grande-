@@ -15,9 +15,9 @@
    Do instead: use luzes de área de 3 a 7 W a cerca de 0,4 m e mundo com força 0,35.
 
 ## Domain Behavior Guardrails
-1. **[2026-12-21] A fonte do vídeo são as descrições das peças da página antiga (PECAS.md / part() em artifact/index.html)**
-   Do instead: forma, cor e posição de cada peça seguem essas descrições (tampas azuis, carretel dourado); 1 unidade da página = 10 mm.
-2. **[2026-12-21] A página usa as peças do Blender pelo nome do passo**
+1. **[2026-12-21] NÃO usar o modelo antigo (Three.js azul da branch nifty-davinci) nem portar a geometria dele**
+   Do instead: o modelo é o do Blender feito do zero (carretilha_caster400.py, tabela MM). A página é a do artefato (Explorar + Professor); mantenha os mesmos botões.
+2. **[2026-12-21] O Professor usa as peças do Blender pelo nome do passo (PASSOS/JUNTO em artifact/index.html)**
    Do instead: o objeto no Blender precisa ter o nome exato do passo; depois de mudar o modelo, rode exportar_glb.py e glb_para_json.py.
 3. **[2026-12-21] Contorno 2D que cruza a si mesmo quebra o preenchimento das curvas no Blender**
    Do instead: gere contornos sem cruzamento (como o braço da manivela, feito por amostragem).

@@ -1,30 +1,30 @@
 # Modelo 3D da carretilha Marine Sports Caster 400 3BI (Blender)
 
-Modelada no Blender 5.3, peça por peça, na ordem e com a aparência do vídeo
-[Montando uma Carretilha Marine Sports Caster 400-3bi](https://youtu.be/Ejav1F5xTLA), em milímetros
-(medidas aproximadas: [MEDIDAS.md](MEDIDAS.md)). Peças e ferramentas de cada passo: [PECAS.md](PECAS.md).
+Refeito no Blender 5.3, peça por peça, com tamanho real em milímetros. As medidas são **estimadas**
+(veja [MEDIDAS.md](MEDIDAS.md)). A ordem e os nomes das peças seguem o vídeo
+[Montando uma Carretilha Marine Sports Caster 400-3bi](https://youtu.be/Ejav1F5xTLA) ([PECAS.md](PECAS.md)).
 
 ![Vistas](renders/folha_de_vistas.png)
 
 ## Página interativa (`artifact/`)
-A página carrega as peças do Blender e tem:
-- **Professor:** guia a montagem na ordem do vídeo, com seta amarela, cópia azul do encaixe, explicação e link
-  para o momento do vídeo. Peças fora de ordem são recusadas.
-- **Mover livremente:** arraste peças e ferramentas como quiser; parafusos só apertam com a ferramenta certa.
-- **Problema da minha carretilha:** descreva o defeito, o Claude escolhe o mais provável e a página guia o conserto.
-- Animação de montar e desmontar, vista explodida, câmeras prontas e tela cheia.
+- **Explorar:** girar, vistas prontas (3/4, Frente, Manivela, Esquerda, Cima), vista explodida, esconder tampas,
+  girar sozinho, lista das peças e medidas.
+- **Professor:** as peças ficam numa bancada e você monta na ordem do vídeo. Uma seta amarela marca a peça certa,
+  uma cópia azul mostra onde ela encaixa, cada passo tem as ferramentas e o link para o momento do vídeo. Peça fora
+  de ordem é recusada. Botões: Fazer este passo, Voltar um passo, Recomeçar.
 
 ## Arquivos
-- `blender/carretilha_caster400.py`: gera o `.blend` (63 peças com o nome de cada passo + a armação).
-- `blender/texturas.py`: gera as etiquetas (`blender/texturas/`).
-- `export/carretilha_caster400.glb`: o modelo para a web, em metros.
-- `artifact/`: a página; `carretilha.json` é o mesmo GLB em formato de texto.
+- `blender/carretilha_caster400.blend`: cena do Blender. São 77 peças, cada uma com o nome do PECAS.md, em
+  4 coleções: Armação, Carretel, Lado direito (manivela) e Ponte esquerda.
+- `export/carretilha_caster400.glb`: o mesmo modelo para a web (1,2 MB, 47 mil triângulos, em metros).
+- `renders/`: vistas de conferência e a vista explodida.
 
 ## Como refazer
 ```bash
-python3 blender/texturas.py
 blender -b --factory-startup -P blender/carretilha_caster400.py -- --out blender/carretilha_caster400.blend
 blender -b blender/carretilha_caster400.blend -P blender/exportar_glb.py -- export/carretilha_caster400.glb
 python3 blender/glb_para_json.py export/carretilha_caster400.glb artifact/carretilha.json
 blender -b blender/carretilha_caster400.blend -P blender/render_vistas.py -- --out renders
+blender -b blender/carretilha_caster400.blend -P blender/render_vistas.py -- --out renders --explodir 1
 ```
+
