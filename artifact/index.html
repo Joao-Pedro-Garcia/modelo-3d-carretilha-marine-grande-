@@ -120,7 +120,7 @@ input:disabled{opacity:.4}
       <h2>Medidas</h2>
       <div class="big"><div><b>120</b>mm de largura</div><div><b>95</b>mm de comprimento</div><div><b>84</b>mm de altura</div></div>
       <table id="mm"></table>
-      <p class="note">Todas estimadas a partir de uma carretilha redonda da mesma classe (6500). A relação 5,3:1 vem de anúncio da Caster Power 400. Ordem e nomes das peças seguem o vídeo de montagem.</p>
+      <p class="note">Cores, peças e inscrições seguem o vídeo da carretilha (tampas azuis "Caster HIGH ENDURANCE REEL" e "5.3:1 GEAR RATIO / CA200 3BB", carretel dourado, estrela e manivela azuis, capa com plaqueta MARINE SPORTS). As medidas em milímetros são estimadas.</p>
     </section>
   </aside>
 </main>
@@ -198,9 +198,10 @@ async function loadModel() {
 loadModel().then(gltf => {
   root = gltf.scene; scene.add(root);
   root.updateMatrixWorld(true);
-  root.traverse(o => {
-    if (!o.isMesh) return;
-    o.material = o.material.clone();
+  root.traverse(m => { if (m.isMesh) m.material = m.material.clone(); });
+  // cada peça é um nó filho da raiz do Blender (pode ter vários pedaços com materiais diferentes)
+  const R0 = root.getObjectByName("Carretilha_Caster400") || root.children[0];
+  R0.children.forEach(o => {
     const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3());
     const name = nice(o.name), ud = o.userData || {};
     const cx = c.x * 1000, isCover = COVER.test(name);
@@ -222,13 +223,15 @@ function buildList() {
 }
 document.getElementById("parts").addEventListener("click", e => { const i = e.target.dataset.i; if (i != null) select(parts[+i]); });
 
+const setEm = (o, hex) => o.traverse(m => { if (m.isMesh && m.material.emissive) m.material.emissive.setHex(hex); });
+const partOf = obj => { while (obj) { const p = parts.find(q => q.o === obj); if (p) return p; obj = obj.parent; } return null; };
 function select(p) {
-  if (selected) selected.o.material.emissive.setHex(0x000000);
+  if (selected) setEm(selected.o, 0x000000);
   selected = p === selected ? null : p;
   document.querySelectorAll("#parts li button").forEach(b => b.classList.toggle("on", selected && parts[+b.dataset.i] === selected));
   const info = document.getElementById("info"), tag = document.getElementById("tag");
   if (!selected) { info.innerHTML = "<h3>Nenhuma peça escolhida</h3><p>Clique numa peça no modelo ou na lista.</p>"; tag.textContent = ""; return; }
-  selected.o.material.emissive.setHex(0x7a4a00);
+  setEm(selected.o, 0x7a4a00);
   info.innerHTML = `<h3>${esc(selected.name)}</h3><p>${esc(selected.group)}${selected.desc ? " · " + esc(selected.desc) : ""}</p>`;
   tag.innerHTML = `<b>${esc(selected.name)}</b> · ${esc(selected.group)}`;
   if (selected.isCover && coversHidden) toggleCovers();
@@ -242,8 +245,8 @@ canvas.addEventListener("pointerup", e => {
   const r = canvas.getBoundingClientRect();
   ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(ptr, camera);
-  const hit = ray.intersectObjects(parts.filter(p => p.o.visible).map(p => p.o))[0];
-  const hp = hit && parts.find(p => p.o === hit.object);
+  const hit = ray.intersectObjects(parts.filter(p => p.o.visible).map(p => p.o), true)[0];
+  const hp = hit && partOf(hit.object);
   if (prof && hp && profClick(hp)) return;
   if (hp) select(hp); else if (selected) select(selected);
 });
@@ -424,7 +427,7 @@ function guide() {
   pText.textContent = `Clique na peça marcada pela seta amarela na bancada. A cópia azul mostra onde ela encaixa. ${tools}`;
   arrow.visible = true;
   ghost = new THREE.Group();
-  s.objs.forEach(p => { const g = new THREE.Mesh(p.o.geometry, ghostMat); g.position.copy(p.base); g.quaternion.copy(p.o.quaternion); g.scale.copy(p.o.scale); ghost.add(g); });
+  s.objs.forEach(p => { const g = p.o.clone(); g.traverse(m => { if (m.isMesh) m.material = ghostMat; }); g.position.copy(p.base); ghost.add(g); });
   R.add(ghost);
 }
 function doStep() {

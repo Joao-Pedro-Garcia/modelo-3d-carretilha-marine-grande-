@@ -15,6 +15,7 @@ de linha, ponta da vara), Z = para cima (o pe fica embaixo).
 import bpy
 import bmesh
 import math
+import os
 import sys
 from mathutils import Vector, Matrix
 
@@ -106,14 +107,80 @@ def mat(name, color, metal=0.0, rough=0.5, transm=0.0, coat=0.0, alpha=1.0):
     return m
 
 
+TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturas")
+
+
+def mat_img(name, image, metal=0.0, rough=0.4):
+    """Material com a inscricao (PNG com fundo transparente) por cima da peca."""
+    if name in MATS:
+        return MATS[name]
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tn = nt.nodes.new("ShaderNodeTexImage")
+    tn.image = bpy.data.images.load(os.path.join(TEX, image))
+    nt.links.new(tn.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(tn.outputs["Alpha"], b.inputs["Alpha"])
+    b.inputs["Metallic"].default_value = metal
+    b.inputs["Roughness"].default_value = rough
+    MATS[name] = m
+    return m
+
+
+def decal_cover(name, outer, side, radius, material, lift=0.08, rings=24, seg=72):
+    """Inscricao que acompanha a curva da tampa (perfil x, r); side +1 direita, -1 esquerda."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    grid = []
+    for i in range(rings + 1):
+        r = radius * i / rings
+        x = profile_x_at(outer, max(r, 0.01)) + side * lift
+        row = []
+        for j in range(seg if i else 1):
+            a = math.tau * j / seg
+            y, z = r * math.cos(a), r * math.sin(a)
+            v = bm.verts.new((x, y, z))
+            row.append((v, (0.5 + side * y / (2 * radius), 0.5 + z / (2 * radius))))
+        grid.append(row)
+    for i in range(1, rings + 1):
+        prev, cur = grid[i - 1], grid[i]
+        for j in range(seg):
+            k = (j + 1) % seg
+            quad = [cur[j], cur[k]] + ([prev[0]] if i == 1 else [prev[k], prev[j]])
+            if side < 0:
+                quad = quad[::-1]
+            f = bm.faces.new([q[0] for q in quad])
+            for l, q in zip(f.loops, quad):
+                l[uv].uv = q[1]
+    ob = mesh_obj(name, bm)
+    ob.data.materials.append(material)
+    return ob
+
+
+def join_into(target, *others):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in others:
+        o.select_set(True)
+    target.select_set(True)
+    bpy.context.view_layer.objects.active = target
+    bpy.ops.object.join()
+    uvs = target.data.uv_layers
+    if len(uvs):
+        uvs.active_index = 0
+        uvs[0].active_render = True
+    return target
+
+
 def finish(obj, group, material, smooth_angle=35, bevel=0.0, desc=""):
     for c in obj.users_collection:
         c.objects.unlink(obj)
     coll(group).objects.link(obj)
     if obj.type == "MESH":
         me = obj.data
-        me.materials.clear()
-        me.materials.append(material)
+        if not me.materials:
+            me.materials.append(material)
+        else:
+            me.materials[0] = material
         me.shade_smooth()
         me.set_sharp_from_angle(angle=math.radians(smooth_angle))
         if bevel > 0:
@@ -287,7 +354,7 @@ def polar(r, ang_deg):
 # ---------------------------------------------------------------- materiais
 def materials():
     return dict(
-        corpo=mat("Aluminio anodizado champanhe", (0.72, 0.55, 0.30), 1.0, 0.32, coat=0.4),
+        corpo=mat("Aluminio anodizado azul", (0.015, 0.075, 0.62), 0.85, 0.3, coat=0.6),
         cromo=mat("Aco cromado", (0.86, 0.86, 0.88), 1.0, 0.12),
         inox=mat("Aco inox escovado", (0.70, 0.70, 0.72), 1.0, 0.32),
         latao=mat("Latao", (0.86, 0.66, 0.32), 1.0, 0.28),
@@ -298,9 +365,9 @@ def materials():
         teflon=mat("Teflon", (0.95, 0.95, 0.93), 0.0, 0.55),
         carbono=mat("Fibra de carbono", (0.05, 0.05, 0.055), 0.2, 0.35),
         cobre=mat("Cobre", (0.85, 0.45, 0.30), 1.0, 0.3),
-        linha=mat("Linha de nylon verde", (0.20, 0.55, 0.30), 0.0, 0.25, coat=0.6),
+        linha=mat("Linha verde-limao", (0.32, 0.72, 0.04), 0.0, 0.3, coat=0.6),
         mola=mat("Aco mola azulado", (0.30, 0.34, 0.40), 1.0, 0.3),
-        carretel=mat("Aluminio do carretel", (0.80, 0.80, 0.82), 1.0, 0.22),
+        carretel=mat("Aluminio dourado do carretel", (0.80, 0.55, 0.18), 1.0, 0.22, coat=0.4),
     )
 
 
@@ -317,7 +384,7 @@ def build():
         x0, x1 = (side * HALF, side * PL_E) if side > 0 else (side * PL_E, side * HALF)
         ob = tube(nm, R_PL, 6.0 if side < 0 else 4.0, x0, x1, seg=96)
         grp = g if side < 0 else "Lado direito (manivela)"
-        finish(ob, grp, M["corpo"], bevel=0.35,
+        finish(ob, grp, M["cromo"], bevel=0.35,
                desc="Placa lateral em aluminio, " + str(MM["placa_diam"]) + " mm")
 
     # colunas-guia de latao + espacadores pretos
@@ -330,9 +397,9 @@ def build():
 
     # barra inferior + pe
     bar = box("Barra do pé", 2 * HALF, 14, 3, (0, -2, -35.5))
-    finish(bar, g, M["corpo"], bevel=0.6)
+    finish(bar, g, M["cromo"], bevel=0.6)
     stem_pts = [(-9, -34), (5, -34), (3, -MM["pe_altura"] + 2.5), (-7, -MM["pe_altura"] + 2.5)]
-    finish(prism("Haste do pé", stem_pts, -4.5, 4.5), g, M["corpo"], bevel=0.8)
+    finish(prism("Haste do pé", stem_pts, -4.5, 4.5), g, M["cromo"], bevel=0.8)
     L = MM["pe_comp"]
     foot = []
     for i in range(41):
@@ -342,7 +409,7 @@ def build():
         t = -L / 2 + L * i / 40
         foot.append((t - 2, -MM["pe_altura"] + 0.0016 * t * t))
     ob = prism("Pé de fixação na vara", foot, -MM["pe_larg"] / 2, MM["pe_larg"] / 2)
-    finish(ob, g, M["corpo"], bevel=1.0, desc="Pé curvo que encaixa no porta-carretilha")
+    finish(ob, g, M["cromo"], bevel=1.0, desc="Pé curvo que encaixa no porta-carretilha")
 
     # guia de linha (levelwind)
     ty, tz = polar(32.2, -40)
@@ -380,8 +447,21 @@ def build():
     for i in range(24, -1, -1):
         a = a0 + (a1 - a0) * i / 24
         arc.append((35.0 * math.cos(a), 35.0 * math.sin(a)))
-    finish(prism("Apoio de polegar", arc, -HALF + 0.5, HALF - 0.5), g, M["preto"], bevel=0.8,
-           desc="Barra do polegar: aperta para soltar o carretel no arremesso")
+    thumb = prism("Apoio de polegar", arc, -HALF + 0.5, HALF - 0.5)
+    finish(thumb, g, M["preto"], bevel=0.8, desc="Barra do polegar com a plaqueta CA200")
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    cols, rws = 12, 6
+    vs = [[bm.verts.new((-11 + 22 * i / cols, 37.62 * math.cos(math.radians(119 + 13 * j / rws)),
+                         37.62 * math.sin(math.radians(119 + 13 * j / rws)))) for j in range(rws + 1)] for i in range(cols + 1)]
+    for i in range(cols):
+        for j in range(rws):
+            f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
+            for l, (a, b) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                l[uvl].uv = (1 - a / cols, b / rws)
+    plate = mesh_obj("plaqueta CA200", bm)
+    plate.data.materials.append(mat_img("Plaqueta CA200", "plaqueta_ca200.png"))
+    join_into(thumb, plate)
 
     # trava de clique + mola, por fora da placa esquerda
     lever = [(-16, 20), (-4, 26), (-1, 24), (-13, 17)]
@@ -415,8 +495,18 @@ def build():
     shell = outer_l + [(x0 - d + 1.6, 0), (x0 - d + 1.6, 7.5), (x0 - 0.92 * d + 1.4, R_TP - 19),
                        (x0 - 0.8 * d + 1.2, R_TP - 10.5), (x0 - 0.62 * d + 1.1, R_TP - 5),
                        (x0 + 0.0, R_TP - 1.6)]
-    finish(lathe("Tampa lateral esquerda", list(reversed(shell)), 128), g, M["corpo"],
-           desc="Tampa esquerda com 3 parafusos Phillips")
+    lcov = lathe("Tampa lateral esquerda", list(reversed(shell)), 128)
+    finish(lcov, g, M["corpo"], desc="Tampa azul: Caster HIGH ENDURANCE REEL, botão do alarme e 3 parafusos Phillips")
+    # botao preto deslizante do alarme (clique), numa fenda no alto da tampa (video, 3:23)
+    slot_x = profile_x_at(outer_l, R_TP - 3)
+    slider = box("botao do alarme", 4.0, 9.0, 3.0, (slot_x - 1.2, 0, R_TP - 2.2))
+    slider.data.materials.append(M["preto"])
+    for k in range(-3, 4):
+        rib = box("estria", 4.2, 0.6, 0.7, (slot_x - 1.2, k * 1.1, R_TP - 0.6))
+        rib.data.materials.append(M["preto"])
+        join_into(slider, rib)
+    join_into(lcov, slider)
+    join_into(lcov, decal_cover("inscricao esquerda", outer_l, -1, R_TP - 5, mat_img("Inscrição tampa esquerda", "etiqueta_esquerda.png")))
     # capa do mancal
     finish(lathe("Capa do mancal esquerdo", [(x0 - d + 0.2, 0), (x0 - d + 0.2, 6.5), (x0 - d - 1.2, 6.2),
                                              (x0 - d - 2.2, 4.5), (x0 - d - 2.6, 0)], 64), g, M["cromo"])
@@ -511,7 +601,8 @@ def build():
     cover = lathe("Tampa lateral direita", shell, 128)
     # furo do eixo da manivela
     bool_cut(cover, cyl("furo", R_SH + 1.2, x0, x0 + d + 3, CY, CZ, 32))
-    finish(cover, g, M["corpo"], desc="Tampa da manivela; o eixo da manivela sai fora do centro")
+    finish(cover, g, M["corpo"], desc="Tampa azul da manivela: 5.3:1 GEAR RATIO e CA200 3BB")
+    join_into(cover, decal_cover("inscricao direita", outer_r, 1, R_TP - 5, mat_img("Inscrição tampa direita", "etiqueta_direita.png")))
     xb = profile_x_at(outer_r, CRANK_DIST)
     finish(tube("Colar interno do rolamento", 5.0, R_SH + 0.05, xb - 6.0, xb - 3.0, CY, CZ, 32), g, M["inox"])
     finish(tube("Rolamento anti-reverso de roletes", 6.5, 5.0, xb - 6.0, xb - 1.0, CY, CZ, 32), g, M["inox"])
@@ -550,7 +641,10 @@ def build():
         star.append((CY + (9.5 + (rs - 9.5) * k ** 2.2) * math.cos(a), CZ + (9.5 + (rs - 9.5) * k ** 2.2) * math.sin(a)))
     st = prism("Estrela de fricção", star, x, x + MM["estrela_esp"])
     bool_cut(st, cyl("furo", R_SH + 0.05, x - 1, x + 8, CY, CZ, 32))
-    finish(st, g, M["cromo"], bevel=0.8, desc="Ajusta o freio (drag)")
+    finish(st, g, M["corpo"], bevel=0.8, desc="Estrela azul de 5 braços com cubo de latão: ajusta o freio")
+    hub = tube("cubo da estrela", 6.5, R_SH + 0.05, x - 0.3, x + MM["estrela_esp"] + 1.2, CY, CZ, 40)
+    hub.data.materials.append(M["latao"])
+    join_into(st, hub)
     x += MM["estrela_esp"]
     finish(tube("Mola do clique da manivela", 3.8, R_SH + 0.05, x, x + 1.5, CY, CZ, 24), g, M["mola"])
     x += 1.5
@@ -571,7 +665,10 @@ def build():
     for t, w in pts_top + list(reversed(pts_bot)):
         outline.append((CY + t * math.cos(rot) - w * math.sin(rot), CZ + t * math.sin(rot) + w * math.cos(rot)))
     arm = prism("Manivela com duas manoplas", outline, x, x + 3.0)
-    finish(arm, g, M["cromo"], bevel=0.7, desc=f"Braço de {MM['manivela_entre_manoplas']:.0f} mm entre manoplas")
+    for s_ in (-1, 1):                      # 3 furos de alivio de cada lado, cada vez menores
+        for t_, r_ in ((14.0, 3.0), (22.5, 2.4), (30.0, 1.8)):
+            bool_cut(arm, cyl("furo", r_, x - 1, x + 4, CY + s_ * t_ * math.cos(rot), CZ + s_ * t_ * math.sin(rot), 28))
+    finish(arm, g, M["corpo"], bevel=0.7, desc=f"Braço azul de {MM['manivela_entre_manoplas']:.0f} mm entre manoplas, 3 furos de cada lado")
     xa = x + 3.0
     # manoplas
     rk = MM["manopla_diam"] / 2
@@ -589,11 +686,45 @@ def build():
     nut = tube("Porca sextavada", MM["porca_chave"] / math.sqrt(3), R_SH, xa + 0.6, xa + 4.6, CY, CZ, 6)
     finish(nut, g, M["inox"], bevel=0.2)
     finish(screw("Parafuso trava da porca", 1.2, 0.8, 0.8, 3.0, xa + 4.6, CY + 6.5, CZ, 1, "fenda"), g, M["inox"])
-    capp = lathe_at("Capa decorativa da porca", [(xa + 0.6, 4.6), (xa + 0.6, 6.0), (xa + 3.5, 6.0), (xa + 5.6, 5.0),
-                                                  (xa + 6.6, 3.0), (xa + 7.0, 0), (xa + 5.4, 0), (xa + 5.2, 2.8),
-                                                  (xa + 4.5, 4.4), (xa + 2.0, 4.6)], CY, CZ, 48)
-    finish(capp, g, M["cromo"], smooth_angle=30)
-    finish(screw("Parafuso da capa", 1.4, 0.7, 0.7, 2.5, xa + 6.85, CY, CZ, 1, "phillips"), g, M["cromo"])
+    # gota: circulo de 7 mm sobre a porca e aba ate o parafuso, ao longo do braco
+    tab = 13.0
+    drop = []
+    for i in range(64):
+        a = math.tau * i / 64
+        drop.append((7.0 * math.cos(a), 7.0 * math.sin(a)))
+    tear = []
+    for i in range(121):
+        a = math.tau * i / 120
+        r0 = 7.0
+        # contorno da gota: raio 7 no centro, afina ate 3,2 na ponta da aba
+        c, s_ = math.cos(a), math.sin(a)
+        along = max(0.0, c)
+        rr = r0 * (1 - along ** 3) + (tab + 3.2) * along ** 3
+        w = r0 * (1 - along) + 3.2 * along
+        tear.append((rr * c, w * s_ if along > 0 else r0 * s_))
+    outline_c = [(CY + px * math.cos(rot) - py * math.sin(rot), CZ + px * math.sin(rot) + py * math.cos(rot)) for px, py in tear]
+    capp = prism("Capa decorativa da porca", outline_c, xa + 0.6, xa + 5.0)
+    finish(capp, g, M["preto"], bevel=0.8, desc="Capa preta em gota com a plaqueta dourada MARINE SPORTS")
+    # plaqueta oval dourada
+    bm = bmesh.new()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    c0 = bm.verts.new((xa + 5.06, CY, CZ))
+    ring_ = []
+    for i in range(48):
+        a = math.tau * i / 48
+        py, pz = 5.6 * math.cos(a), 4.2 * math.sin(a)
+        ring_.append((bm.verts.new((xa + 5.06, CY + py * math.cos(rot) - pz * math.sin(rot), CZ + py * math.sin(rot) + pz * math.cos(rot))),
+                      (0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a))))
+    for i in range(48):
+        a_, b_ = ring_[i], ring_[(i + 1) % 48]
+        f = bm.faces.new((c0, a_[0], b_[0]))
+        for l, t_ in zip(f.loops, ((0.5, 0.5), a_[1], b_[1])):
+            l[uvl].uv = t_
+    med = mesh_obj("plaqueta MARINE SPORTS", bm)
+    med.data.materials.append(mat_img("Plaqueta MARINE SPORTS", "plaqueta_marine.png", metal=0.8, rough=0.25))
+    join_into(capp, med)
+    finish(screw("Parafuso da capa", 1.4, 0.7, 0.7, 2.5, xa + 5.0, CY + tab * math.cos(rot), CZ + tab * math.sin(rot), 1, "phillips"),
+           g, M["cromo"])
 
 
 # ---------------------------------------------------------------- finalizacao
@@ -608,7 +739,7 @@ def finalize():
     sc = bpy.context.scene
     sc.unit_settings.system = "METRIC"
     sc.unit_settings.length_unit = "MILLIMETERS"
-    sc["fonte_medidas"] = "Estimadas (classe 6500); ver MEDIDAS.md"
+    sc["fonte_medidas"] = "Cores, pecas e inscricoes do video youtu.be/vEg7QTxI6fk; medidas estimadas"
     return root
 
 
