@@ -62,7 +62,7 @@ area("Luz de preenchimento", (-0.30, 0.20, 0.10), 0.35, 3, (0.9, 0.95, 1.0))
 area("Luz de recorte", (0.0, -0.35, 0.25), 0.2, 5)
 
 # chao
-bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0, -0.0475))
+bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0, -0.0362))
 floor = bpy.context.object
 fm = bpy.data.materials.new("Chao")
 fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.55, 0.56, 0.58, 1)

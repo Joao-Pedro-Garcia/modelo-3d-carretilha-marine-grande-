@@ -1,53 +1,35 @@
-# Medidas da carretilha Marine Sports Caster 400 3BI
+# Medidas da carretilha Marine Sports Caster (CA200)
 
-**Todas as medidas abaixo são estimadas.** Não foi possível medir a carretilha nem ver o vídeo
-(o YouTube fica bloqueado no ambiente onde o modelo foi feito). Os valores vêm de uma carretilha
-redonda da mesma classe (6500), e a relação de 5,3:1 vem de anúncio da Caster Power 400.
+Referência: o vídeo [youtu.be/vEg7QTxI6fk](https://youtu.be/vEg7QTxI6fk), assistido pelo Gemini em trechos
+(descrições em [docs/video_gemini.md](docs/video_gemini.md)). Cores, peças, inscrições e proporções seguem o vídeo.
+Os milímetros são estimados pelo Gemini comparando com dedos, chaves e outras peças: não há régua no vídeo.
 
-Para corrigir: troque o número na tabela `MM` no topo de `blender/carretilha_caster400.py` e rode o
-script de novo. As peças se reposicionam sozinhas.
+Para corrigir: troque o número na tabela `MM` no topo de `blender/carretilha_caster400.py` e rode o script de novo.
 
 ## Tamanho total do modelo
 | | mm |
 |---|---|
-| Largura (da tampa esquerda até a ponta da manopla) | 120 |
-| Comprimento (o pé, de frente para trás) | 95 |
-| Altura (do pé até o topo da tampa) | 84 |
+| Largura (da tampa esquerda até a ponta da manopla) | 108 |
+| Comprimento (o pé, de frente para trás) | 100 |
+| Altura (do pé até o topo) | 66 |
 
-## Medidas principais (chave na tabela `MM`)
-| Peça | Medida | mm |
+## Principais peças
+| Peça | No vídeo | No modelo |
 |---|---|---|
-| Placas laterais | diâmetro / espessura | 70 / 3 |
-| Vão entre as placas | por dentro | 46 |
-| Tampas laterais | diâmetro | 75 |
-| Tampa esquerda / direita | profundidade | 10,5 / 18,5 |
-| Colunas-guia de latão | diâmetro | 5 |
-| Espaçadores pretos | diâmetro | 7,5 |
-| Carretel | borda / tambor / largura | 60 / 22 / 44 |
-| Linha enrolada | diâmetro | 50 |
-| Eixo do carretel | diâmetro | 4 |
-| Coroa | 53 dentes, módulo 0,6 → diâmetro | 33 |
-| Pinhão | 10 dentes, módulo 0,6 → diâmetro | 7,2 |
-| Distância eixo do carretel → eixo da manivela | (53+10)×0,6/2 | 18,9 |
-| Manivela | entre os centros das manoplas | 84 |
-| Manoplas | comprimento / diâmetro | 22 / 14 |
-| Estrela de fricção | diâmetro / espessura | 34 / 6 |
-| Porca sextavada | chave | 7 |
-| Eixo da manivela | diâmetro | 6 |
-| Tubo-guia ranhurado | diâmetro | 9 |
-| Eixo sem-fim | diâmetro | 4 |
-| Pé | comprimento / largura | 62 / 12 |
-| Do eixo do carretel até a base do pé | altura | 46 |
-| Botão de tensão | diâmetro | 15 |
+| Tampas laterais azuis | 50 a 65 mm | 60 mm |
+| Armação cromada: 2 aros e 4 colunas | 50 a 55 mm | placas de 54 mm |
+| Carretel dourado, linha verde | 35 a 40 mm | 40 mm de aba, 32 de largura |
+| Coroa de latão | 25 a 30 mm, 50 a 60 dentes | 26 mm, 53 dentes |
+| Pinhão de latão | ~10 dentes | 10 dentes (relação 5,3:1) |
+| Estrela azul de 5 braços, cubo de latão | 45 a 55 mm | 46 mm |
+| Manivela azul, 3 furos de cada lado | 85 a 100 mm | 88 mm |
+| Manoplas pretas | ~30 mm | 28 × 15 mm |
+| Botão de tensão cromado serrilhado | 12 a 14 mm | 13 mm |
+| Tubo-guia ranhurado | 6 a 7 mm | 6,5 mm |
+| Capa da porca preta em gota, plaqueta MARINE SPORTS | ~25 × 12 mm | 26 × 14 mm |
 
-## Também estimado
-- **Cor:** alumínio anodizado champanhe, manivela cromada, manoplas pretas, linha verde.
-- **Posições internas:** a ordem e os nomes das peças seguem o [PECAS.md](PECAS.md) (do vídeo). A posição
-  de cada peça interna (lingueta, came, ponte, freio centrífugo) é aproximada.
-- **Ângulos:** colunas a 158° e 212°, eixo da manivela a 245° (atrás e abaixo do carretel), guia de linha
-  na frente embaixo.
-
-## O que mais melhora a fidelidade
-1. Diâmetro da tampa lateral e largura total, medidos com régua: fixam a escala de tudo.
-2. Comprimento da manivela e diâmetro da estrela.
-3. Prints do vídeo com cada peça de lado: ajustam o contorno das peças.
+## Inscrições
+- Tampa esquerda: "Caster" e "HIGH ENDURANCE REEL" (em um trecho o Gemini leu HIGH PERFORMANCE).
+- Tampa direita: logotipo Marine Sports, "5.3:1 GEAR RATIO" e "3 BEARING SYSTEM".
+- Apoio de polegar preto estriado: "marine" e "CA200".
+- Capa da porca: plaqueta dourada oval "MARINE SPORTS".

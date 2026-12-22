@@ -24,17 +24,18 @@ def save(img, name):
 # tampa esquerda: "Caster" e "HIGH ENDURANCE REEL" (video, 0:20 e 3:23)
 im = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 d = ImageDraw.Draw(im)
-d.text((512, 400), "Caster", font=font(SCRIPT, 200), fill="#f4f6fa", anchor="ms")
-d.line((270, 432, 760, 432), fill="#f4f6fa", width=9)
-d.text((512, 700), "HIGH ENDURANCE REEL", font=font(BOLD, 56), fill="#f4f6fa", anchor="ms")
+d.text((512, 330), "Caster", font=font(SCRIPT, 190), fill="#f4f6fa", anchor="ms")
+d.line((280, 362, 750, 362), fill="#f4f6fa", width=9)
+d.text((512, 730), "HIGH ENDURANCE REEL", font=font(BOLD, 56), fill="#f4f6fa", anchor="ms")
 save(im, "etiqueta_esquerda.png")
 
-# tampa direita: relacao de recolhimento "5.3:1" (video, 0:45), na parte de cima da tampa
+# tampa direita (video, 5:48, 8:58, 12:56): logotipo Marine Sports, "5.3:1 GEAR RATIO" e "3 BEARING SYSTEM"
 im = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
 d = ImageDraw.Draw(im)
-d.text((512, 300), "5.3:1", font=font(BOLD, 150), fill="#f4f6fa", anchor="ms")
-d.text((512, 370), "GEAR RATIO", font=font(BOLD, 60), fill="#f4f6fa", anchor="ms")
-d.text((512, 790), "CA200 3BB", font=font(BOLD, 84), fill="#f4f6fa", anchor="ms")   # video, 2:36
+d.text((512, 175), "Marine Sports", font=font(SCRIPT, 92), fill="#f4f6fa", anchor="ms")
+d.text((512, 262), "5.3:1", font=font(BOLD, 100), fill="#f4f6fa", anchor="ms")
+d.text((512, 310), "GEAR RATIO", font=font(BOLD, 46), fill="#f4f6fa", anchor="ms")
+d.text((512, 800), "3 BEARING SYSTEM", font=font(BOLD, 58), fill="#f4f6fa", anchor="ms")
 save(im, "etiqueta_direita.png")
 
 # plaqueta dourada oval da capa da porca: "MARINE SPORTS" (video, 0:40)
@@ -45,9 +46,12 @@ d.text((256, 180), "MARINE", font=font(BOLD, 86), fill="#2a1d05", anchor="ms")
 d.text((256, 270), "SPORTS", font=font(BOLD, 86), fill="#2a1d05", anchor="ms")
 save(im, "plaqueta_marine.png")
 
-# plaqueta preta do apoio de polegar: "CA200" (video, 0:05)
-im = Image.new("RGBA", (512, 160), (14, 14, 16, 255))
+# apoio de polegar preto estriado com "CA200" e o logotipo "marine" em prata (video, 8:12)
+im = Image.new("RGBA", (512, 240), (14, 14, 16, 255))
 d = ImageDraw.Draw(im)
-d.text((256, 112), "CA200", font=font(BOLD, 110), fill="#f4f6fa", anchor="ms")
+for y in range(0, 240, 16):
+    d.rectangle((0, y, 512, y + 5), fill=(24, 24, 27, 255))
+d.text((256, 105), "marine", font=font(SCRIPT, 70), fill="#c9ccd2", anchor="ms")
+d.text((256, 200), "CA200", font=font(BOLD, 96), fill="#e6e8ec", anchor="ms")
 save(im, "plaqueta_ca200.png")
 print("texturas em", OUT)

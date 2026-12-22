@@ -22,49 +22,50 @@ from mathutils import Vector, Matrix
 # ---------------------------------------------------------------- medidas (mm)
 MM = dict(
     # armacao
-    placa_diam=70.0,          # placas laterais (esquerda e direita)
+    placa_diam=54.0,          # placas laterais (esquerda e direita)
     placa_esp=3.0,
-    vao_interno=46.0,         # distancia entre as placas, por dentro
-    coluna_diam=5.0,          # colunas-guia de latao
-    espacador_diam=7.5,       # espacadores pretos sobre as colunas
-    coluna_raio=33.0,         # distancia das colunas ao eixo do carretel
+    vao_interno=34.0,         # distancia entre as placas, por dentro
+    coluna_diam=4.0,          # colunas-guia de latao
+    espacador_diam=6.0,       # espacadores pretos sobre as colunas
+    coluna_raio=25.5,         # distancia das colunas ao eixo do carretel
     # tampas
-    tampa_diam=75.0,
-    tampa_esq_prof=10.5,
-    tampa_dir_prof=18.5,
+    tampa_diam=60.0,
+    tampa_esq_prof=9.0,
+    tampa_dir_prof=15.0,
     # carretel
-    carretel_flange_diam=60.0,
-    carretel_tambor_diam=22.0,
-    carretel_largura=44.0,
-    linha_diam=50.0,          # carretel cheio, com folga ate a borda
-    eixo_carretel_diam=4.0,
+    carretel_flange_diam=40.0,
+    carretel_tambor_diam=15.0,
+    carretel_largura=32.0,
+    linha_diam=34.0,          # carretel cheio, com folga ate a borda
+    eixo_carretel_diam=3.0,
     # engrenagens (modulo 0,6: coroa 53 dentes x pinhao 10 dentes = 5,3:1)
-    modulo=0.6,
+    modulo=0.48,
     coroa_dentes=53,
     pinhao_dentes=10,
-    coroa_esp=3.5,
+    coroa_esp=3.0,
     # manivela
-    manivela_entre_manoplas=84.0,
-    manopla_comp=22.0,
-    manopla_diam=14.0,
-    estrela_diam=34.0,
-    estrela_esp=6.0,
-    porca_chave=7.0,          # chave de boca de 7 mm
+    manivela_entre_manoplas=88.0,
+    manopla_comp=28.0,
+    manopla_diam=15.0,
+    estrela_diam=46.0,
+    estrela_esp=5.0,
+    porca_chave=8.0,          # chave de boca de 7 mm
     eixo_manivela_diam=6.0,
     # guia de linha
-    tubo_guia_diam=9.0,
-    sem_fim_diam=4.0,
+    tubo_guia_diam=6.5,
+    sem_fim_diam=3.5,
     # pe
     pe_comp=62.0,
     pe_larg=12.0,
-    pe_altura=46.0,           # do eixo do carretel ate a face de baixo do pe
+    pe_altura=36.0,           # do eixo do carretel ate a face de baixo do pe
     # botao de tensao
-    botao_tensao_diam=15.0,
+    botao_tensao_diam=13.0,
 )
 
 HALF = MM["vao_interno"] / 2            # 23: face interna das placas
 PL_E = HALF + MM["placa_esp"]           # 26: face externa das placas
-CRANK_DIST = MM["modulo"] * (MM["coroa_dentes"] + MM["pinhao_dentes"]) / 2   # 18,9
+CRANK_DIST = MM["modulo"] * (MM["coroa_dentes"] + MM["pinhao_dentes"]) / 2   # 17,3
+K = MM["placa_diam"] / 70.0             # fator das formas desenhadas para a placa de 70 mm
 CRANK_ANG = math.radians(245)           # eixo da manivela: atras e abaixo do carretel
 CY, CZ = CRANK_DIST * math.cos(CRANK_ANG), CRANK_DIST * math.sin(CRANK_ANG)
 
@@ -396,9 +397,9 @@ def build():
                     -HALF, HALF, y, z, 32), g, M["preto"], bevel=0.3)
 
     # barra inferior + pe
-    bar = box("Barra do pé", 2 * HALF, 14, 3, (0, -2, -35.5))
+    bar = box("Barra do pé", 2 * HALF, 12, 2.5, (0, -2, -(R_PL + 0.4)))
     finish(bar, g, M["cromo"], bevel=0.6)
-    stem_pts = [(-9, -34), (5, -34), (3, -MM["pe_altura"] + 2.5), (-7, -MM["pe_altura"] + 2.5)]
+    stem_pts = [(-8, -R_PL + 1), (4, -R_PL + 1), (2.5, -MM["pe_altura"] + 2.5), (-6.5, -MM["pe_altura"] + 2.5)]
     finish(prism("Haste do pé", stem_pts, -4.5, 4.5), g, M["cromo"], bevel=0.8)
     L = MM["pe_comp"]
     foot = []
@@ -412,7 +413,7 @@ def build():
     finish(ob, g, M["cromo"], bevel=1.0, desc="Pé curvo que encaixa no porta-carretilha")
 
     # guia de linha (levelwind)
-    ty, tz = polar(32.2, -40)
+    ty, tz = polar(R_PL - 2.6, -40)
     tg = tube("Tubo-guia ranhurado", MM["tubo_guia_diam"] / 2, MM["tubo_guia_diam"] / 2 - 0.8,
               -HALF, HALF, ty, tz, 40)
     bool_cut(tg, box("ranhura", 2 * HALF - 6, 2.2, 6, (0, ty, tz + 3)))
@@ -422,17 +423,18 @@ def build():
     finish(tube("Bucha plástica do sem-fim", 3.2, MM["sem_fim_diam"] / 2, HALF, PL_E + 0.8, ty, tz, 24),
            g, M["branco"])
     # carro do guia: bloco em volta do tubo + olhal da linha
-    cb = box("Carro do guia de linha", 10, 12, 13, (0, ty, tz + 1.5))
+    cb = box("Carro do guia de linha", 8, 9, 10, (0, ty, tz + 1.2))
     bool_cut(cb, cyl("furo", MM["tubo_guia_diam"] / 2 + 0.2, -8, 8, ty, tz, 32))
-    finish(cb, g, M["preto"], bevel=1.2)
-    eye = lathe("Olhal do guia (cerâmica)", [(-1.5, 2.2), (-1.5, 3.6), (1.5, 3.6), (1.5, 2.2)], 32)
+    finish(cb, g, M["cromo"], bevel=1.6)
+    eye = lathe("Olhal do guia (cerâmica)", [(-0.45, 3.0), (-0.45, 3.9), (0.45, 3.9), (0.45, 3.0)], 40)
     eye.rotation_euler = (0, math.radians(90), 0)
-    eye.location = (0, ty + 2, tz + 9.6)
-    finish(eye, g, M["branco"])
+    eye.scale = (1.0, 1.25, 1.0)
+    eye.location = (0, ty + 1.0, tz + 10.2)
+    finish(eye, g, M["latao"], desc="Passador de arame dourado do guia de linha")
     finish(cyl("Tampa do pino-guia", 2.4, -1.2, 1.2, 0, 0, 24), g, M["cromo"])
     cap = bpy.data.objects["Tampa do pino-guia"]
     cap.rotation_euler = (0, math.radians(90), 0)
-    cap.location = (0, ty - 5.5, tz + 4)
+    cap.location = (0, ty - 4.5, tz + 3.2)
     for nm, x in (("Calço de aço", -PL_E - 0.6), ("Calço de latão", -PL_E - 1.3)):
         finish(tube(nm, 3.0, MM["sem_fim_diam"] / 2, x - 0.35, x + 0.35, ty, tz, 24), g,
                M["inox"] if "aço" in nm else M["latao"])
@@ -443,17 +445,18 @@ def build():
     a0, a1 = math.radians(112), math.radians(138)
     for i in range(25):
         a = a0 + (a1 - a0) * i / 24
-        arc.append((37.5 * math.cos(a), 37.5 * math.sin(a)))
+        arc.append(((R_PL + 2.5) * math.cos(a), (R_PL + 2.5) * math.sin(a)))
     for i in range(24, -1, -1):
         a = a0 + (a1 - a0) * i / 24
-        arc.append((35.0 * math.cos(a), 35.0 * math.sin(a)))
+        arc.append((R_PL * math.cos(a), R_PL * math.sin(a)))
     thumb = prism("Apoio de polegar", arc, -HALF + 0.5, HALF - 0.5)
     finish(thumb, g, M["preto"], bevel=0.8, desc="Barra do polegar com a plaqueta CA200")
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
     cols, rws = 12, 6
-    vs = [[bm.verts.new((-11 + 22 * i / cols, 37.62 * math.cos(math.radians(119 + 13 * j / rws)),
-                         37.62 * math.sin(math.radians(119 + 13 * j / rws)))) for j in range(rws + 1)] for i in range(cols + 1)]
+    rp = R_PL + 2.62
+    vs = [[bm.verts.new((-9 + 18 * i / cols, rp * math.cos(math.radians(117 + 17 * j / rws)),
+                         rp * math.sin(math.radians(117 + 17 * j / rws)))) for j in range(rws + 1)] for i in range(cols + 1)]
     for i in range(cols):
         for j in range(rws):
             f = bm.faces.new((vs[i][j], vs[i + 1][j], vs[i + 1][j + 1], vs[i][j + 1]))
@@ -464,25 +467,25 @@ def build():
     join_into(thumb, plate)
 
     # trava de clique + mola, por fora da placa esquerda
-    lever = [(-16, 20), (-4, 26), (-1, 24), (-13, 17)]
+    lever = [(K * a, K * b) for a, b in [(-16, 20), (-4, 26), (-1, 24), (-13, 17)]]
     finish(prism("Trava de clique", lever, -PL_E - 1.2, -PL_E), g, M["inox"], bevel=0.2)
-    finish(cyl("Mola do clique", 0.6, -PL_E - 1.0, -PL_E - 0.2, -8, 23, 12), g, M["mola"])
+    finish(cyl("Mola do clique", 0.6, -PL_E - 1.0, -PL_E - 0.2, -8 * K, 23 * K, 12), g, M["mola"])
     mola = bpy.data.objects["Mola do clique"]
     mola.scale = (1, 1, 6)
 
     # ===== Ponte esquerda =====================================================
     g = "Ponte esquerda"
-    tri = [(0, 18), (-17, -12), (17, -12)]
+    tri = [(K * a, K * b) for a, b in [(0, 18), (-17, -12), (17, -12)]]
     rounded = []
     for i, (y, z) in enumerate(tri):
         for k in range(8):
             ang = math.atan2(z, y) - 0.9 + 1.8 * k / 7
-            rounded.append((y * 0.82 + 3.2 * math.cos(ang), z * 0.82 + 3.2 * math.sin(ang)))
+            rounded.append((y * 0.82 + 3.2 * K * math.cos(ang), z * 0.82 + 3.2 * K * math.sin(ang)))
     finish(prism("Ponte triangular esquerda", rounded, -PL_E - 3.5, -PL_E - 2.0), g, M["inox"], bevel=0.3)
-    gy, gz = polar(17, -40)
+    gy, gz = polar(17 * K, -40)
     finish(gear("Engrenagem branca intermediária", 18, 0.6, -PL_E - 2.0, -PL_E - 0.4, 1.0, gy * 0.75, gz * 0.75),
            g, M["branco"])
-    finish(prism("Alavanca de desengate", [(4, -10), (14, -6), (13, -4), (3, -8)], -PL_E - 4.4, -PL_E - 3.6),
+    finish(prism("Alavanca de desengate", [(K * a, K * b) for a, b in [(4, -10), (14, -6), (13, -4), (3, -8)]], -PL_E - 4.4, -PL_E - 3.6),
            g, M["inox"], bevel=0.2)
 
     # ===== Tampa lateral esquerda ===========================================
@@ -490,10 +493,10 @@ def build():
     d = MM["tampa_esq_prof"]
     x0 = -PL_E
     outer_l = [(x0, R_TP), (x0 - 0.2 * d, R_TP + 0.4), (x0 - 0.45 * d, R_TP - 0.6),
-               (x0 - 0.7 * d, R_TP - 4.5), (x0 - 0.86 * d, R_TP - 10.5),
-               (x0 - 0.96 * d, R_TP - 19), (x0 - d, 8), (x0 - d, 0)]
-    shell = outer_l + [(x0 - d + 1.6, 0), (x0 - d + 1.6, 7.5), (x0 - 0.92 * d + 1.4, R_TP - 19),
-                       (x0 - 0.8 * d + 1.2, R_TP - 10.5), (x0 - 0.62 * d + 1.1, R_TP - 5),
+               (x0 - 0.7 * d, R_TP * 0.88), (x0 - 0.86 * d, R_TP * 0.72),
+               (x0 - 0.96 * d, R_TP * 0.49), (x0 - d, R_TP * 0.21), (x0 - d, 0)]
+    shell = outer_l + [(x0 - d + 1.4, 0), (x0 - d + 1.4, R_TP * 0.2), (x0 - 0.92 * d + 1.4, R_TP * 0.49),
+                       (x0 - 0.8 * d + 1.2, R_TP * 0.72), (x0 - 0.62 * d + 1.1, R_TP * 0.87),
                        (x0 + 0.0, R_TP - 1.6)]
     lcov = lathe("Tampa lateral esquerda", list(reversed(shell)), 128)
     finish(lcov, g, M["corpo"], desc="Tampa azul: Caster HIGH ENDURANCE REEL, botão do alarme e 3 parafusos Phillips")
@@ -508,12 +511,12 @@ def build():
     join_into(lcov, slider)
     join_into(lcov, decal_cover("inscricao esquerda", outer_l, -1, R_TP - 5, mat_img("Inscrição tampa esquerda", "etiqueta_esquerda.png")))
     # capa do mancal
-    finish(lathe("Capa do mancal esquerdo", [(x0 - d + 0.2, 0), (x0 - d + 0.2, 6.5), (x0 - d - 1.2, 6.2),
-                                             (x0 - d - 2.2, 4.5), (x0 - d - 2.6, 0)], 64), g, M["cromo"])
+    finish(lathe("Capa do mancal esquerdo", [(x0 - d + 0.2, 0), (x0 - d + 0.2, 4.2), (x0 - d - 0.9, 4.0),
+                                             (x0 - d - 1.7, 2.9), (x0 - d - 2.0, 0)], 64), g, M["cromo"])
     for i, ang in enumerate((90, 210, 330)):
-        y, z = polar(29.5, ang)
-        xf = profile_x_at(outer_l, 29.5)
-        sc = screw(f"Parafuso da tampa esquerda {i+1}", 2.4, 1.3, 1.1, 6.0, xf, y, z, -1, "phillips")
+        y, z = polar(R_TP - 6.0, ang)
+        xf = profile_x_at(outer_l, R_TP - 6.0)
+        sc = screw(f"Parafuso da tampa esquerda {i+1}", 2.2, 1.2, 1.0, 6.0, xf, y, z, -1, "phillips")
         finish(sc, g, M["cromo"])
 
     # ===== Carretel ===========================================================
@@ -531,12 +534,12 @@ def build():
     finish(cyl("Eixo do carretel", MM["eixo_carretel_diam"] / 2, -PL_E - 1.0, PL_E + 11.0, 0, 0, 32),
            g, M["inox"], bevel=0.15)
     # freio centrifugo: pino transversal com duas sapatas
-    cross = box("Pino das sapatas", 1.2, 15, 1.2, (-W - 1.2, 0, 0))
+    cross = box("Pino das sapatas", 1.0, 11, 1.0, (-W - 1.2, 0, 0))
     finish(cross, g, M["inox"])
     for i, s in enumerate((-1, 1)):
         sh = lathe(f"Sapata de freio {i+1}", [(-1.6, 0), (-1.6, 1.6), (1.6, 1.6), (1.6, 0)], 24)
         sh.rotation_euler = (math.radians(90), 0, 0)
-        sh.location = (-W - 1.2, s * 6.5, 0)
+        sh.location = (-W - 1.2, s * 4.8, 0)
         sh.scale = (1, 1, 0.9)
         finish(sh, g, M["branco"])
 
@@ -547,22 +550,21 @@ def build():
     finish(gear("Pinhão", MM["pinhao_dentes"], m, PL_E + 0.6, PL_E + 7.5, MM["eixo_carretel_diam"] / 2 + 0.1),
            g, M["latao"], bevel=0.0)
     # garfo do pinhao + molas
-    yoke = [(-3.5, -9), (3.5, -9), (3.5, 9), (-3.5, 9)]
+    yoke = [(-3.0, -7), (3.0, -7), (3.0, 7), (-3.0, 7)]
     yk = prism("Garfo do pinhão", yoke, PL_E + 3.5, PL_E + 5.0)
     bool_cut(yk, cyl("furo", 3.6, PL_E, PL_E + 8, 0, 0, 32))
     finish(yk, g, M["inox"], bevel=0.2)
     for i, s in enumerate((-1, 1)):
-        sp_ = tube(f"Mola do garfo {i+1}", 1.0, 0.6, PL_E + 0.2, PL_E + 3.5, 0, s * 7.5, 16)
+        sp_ = tube(f"Mola do garfo {i+1}", 0.9, 0.55, PL_E + 0.2, PL_E + 3.5, 0, s * 5.8, 16)
         finish(sp_, g, M["mola"])
     # came da embreagem + botao do polegar
-    cam = [(14 * math.cos(a), 14 * math.sin(a)) for a in [math.radians(t) for t in range(40, 141, 10)]]
-    cam += [(10 * math.cos(math.radians(t)), 10 * math.sin(math.radians(t))) for t in range(140, 39, -10)]
+    cam = [(14 * K * math.cos(a), 14 * K * math.sin(a)) for a in [math.radians(t) for t in range(40, 141, 10)]]
+    cam += [(10 * K * math.cos(math.radians(t)), 10 * K * math.sin(math.radians(t))) for t in range(140, 39, -10)]
     finish(prism("Came da embreagem e botão do polegar", cam, PL_E, PL_E + 1.5), g, M["inox"], bevel=0.2)
 
     # eixo da manivela e pecas sobre ele (todas no eixo CY, CZ)
     R_SH = MM["eixo_manivela_diam"] / 2
-    finish(cyl("Eixo de latão da manivela", R_SH, PL_E - 2.5, 63.0, CY, CZ, 32), g, M["latao"], bevel=0.2)
-    cat = prism("Catraca anti-reverso", ratchet_outline(12, 8.5, 6.8, CY, CZ), PL_E + 0.3, PL_E + 2.0)
+    cat = prism("Catraca anti-reverso", ratchet_outline(15, 8.5, 6.8, CY, CZ), PL_E + 0.3, PL_E + 2.0)
     bool_cut(cat, cyl("furo", R_SH + 0.05, 0, 40, CY, CZ, 24))
     finish(cat, g, M["inox"])
     finish(tube("Arruela pequena do came", 4.5, R_SH + 0.05, PL_E + 2.0, PL_E + 2.4, CY, CZ, 32), g, M["inox"])
@@ -580,7 +582,7 @@ def build():
     finish(screw("Parafuso da lingueta", 2.0, 1.0, 1.0, 3.0, PL_E + 2.4, py_, pz_, 1, "fenda"), g, M["inox"])
     # buchas do carretel na placa
     for i, ang in enumerate((60, 300)):
-        y, z = polar(9.5, ang)
+        y, z = polar(7.0, ang)
         finish(screw(f"Parafuso da bucha {i+1}", 1.8, 1.0, 0.9, 3.0, PL_E, y, z, 1, "fenda"), g, M["inox"])
     # parafusos recartilhados que prendem o lado direito nas colunas
     for i, ang in enumerate((158, 212)):
@@ -593,15 +595,15 @@ def build():
     d = MM["tampa_dir_prof"]
     x0 = PL_E
     outer_r = [(x0, R_TP), (x0 + 0.15 * d, R_TP + 0.4), (x0 + 0.35 * d, R_TP - 0.6),
-               (x0 + 0.6 * d, R_TP - 4.5), (x0 + 0.8 * d, R_TP - 11),
-               (x0 + 0.93 * d, R_TP - 20), (x0 + d, 9), (x0 + d, 0)]
-    shell = outer_r + [(x0 + d - 1.8, 0), (x0 + d - 1.8, 8.5), (x0 + 0.9 * d - 1.4, R_TP - 20),
-                       (x0 + 0.76 * d - 1.2, R_TP - 11), (x0 + 0.56 * d - 1.1, R_TP - 5),
+               (x0 + 0.6 * d, R_TP * 0.88), (x0 + 0.8 * d, R_TP * 0.71),
+               (x0 + 0.93 * d, R_TP * 0.47), (x0 + d, R_TP * 0.24), (x0 + d, 0)]
+    shell = outer_r + [(x0 + d - 1.6, 0), (x0 + d - 1.6, R_TP * 0.22), (x0 + 0.9 * d - 1.4, R_TP * 0.47),
+                       (x0 + 0.76 * d - 1.2, R_TP * 0.71), (x0 + 0.56 * d - 1.1, R_TP * 0.87),
                        (x0, R_TP - 1.6)]
     cover = lathe("Tampa lateral direita", shell, 128)
     # furo do eixo da manivela
     bool_cut(cover, cyl("furo", R_SH + 1.2, x0, x0 + d + 3, CY, CZ, 32))
-    finish(cover, g, M["corpo"], desc="Tampa azul da manivela: 5.3:1 GEAR RATIO e CA200 3BB")
+    finish(cover, g, M["corpo"], desc="Tampa azul da manivela: 5.3:1 GEAR RATIO, 3 BEARING SYSTEM e logotipo Marine Sports")
     join_into(cover, decal_cover("inscricao direita", outer_r, 1, R_TP - 5, mat_img("Inscrição tampa direita", "etiqueta_direita.png")))
     xb = profile_x_at(outer_r, CRANK_DIST)
     finish(tube("Colar interno do rolamento", 5.0, R_SH + 0.05, xb - 6.0, xb - 3.0, CY, CZ, 32), g, M["inox"])
@@ -610,8 +612,8 @@ def build():
                                                       (xb + 2.4, 7.0), (xb + 2.4, R_SH + 1.2)], CY, CZ, 48)
     finish(boss, g, M["corpo"])
     for i, ang in enumerate((100, 330)):
-        y, z = polar(30.5, ang)
-        xf = profile_x_at(outer_r, 30.5)
+        y, z = polar(R_TP - 5.5, ang)
+        xf = profile_x_at(outer_r, R_TP - 5.5)
         finish(screw(f"Parafuso da tampa {i+1}", 2.4, 1.3, 1.1, 6.0, xf, y, z, 1, "fenda"), g, M["cromo"])
 
     # botao de tensao do carretel (no centro da tampa direita)
@@ -638,7 +640,7 @@ def build():
     for i in range(240):
         a = i * math.tau / 240
         k = (math.cos(5 * a) + 1) / 2
-        star.append((CY + (9.5 + (rs - 9.5) * k ** 2.2) * math.cos(a), CZ + (9.5 + (rs - 9.5) * k ** 2.2) * math.sin(a)))
+        star.append((CY + (8.5 + (rs - 8.5) * k ** 2.2) * math.cos(a), CZ + (8.5 + (rs - 8.5) * k ** 2.2) * math.sin(a)))
     st = prism("Estrela de fricção", star, x, x + MM["estrela_esp"])
     bool_cut(st, cyl("furo", R_SH + 0.05, x - 1, x + 8, CY, CZ, 32))
     finish(st, g, M["corpo"], bevel=0.8, desc="Estrela azul de 5 braços com cubo de latão: ajusta o freio")
@@ -681,6 +683,8 @@ def build():
         finish(lathe_at(f"Tampa da manopla {i+1}", [(xa + Lk - 0.1, 0), (xa + Lk - 0.1, rk * 0.45),
                                                      (xa + Lk + 0.5, rk * 0.35), (xa + Lk + 0.6, 0)], ky, kz, 32),
                g, M["cromo"])
+    # eixo de latao: da placa ate dentro da porca (termina escondido pela capa)
+    finish(cyl("Eixo de latão da manivela", R_SH, PL_E - 2.5, xa + 4.4, CY, CZ, 32), g, M["latao"], bevel=0.2)
     # arruela + porca + trava + capa
     finish(tube("Arruela da porca", 4.6, R_SH + 0.05, xa, xa + 0.6, CY, CZ, 32), g, M["inox"])
     nut = tube("Porca sextavada", MM["porca_chave"] / math.sqrt(3), R_SH, xa + 0.6, xa + 4.6, CY, CZ, 6)
@@ -739,7 +743,7 @@ def finalize():
     sc = bpy.context.scene
     sc.unit_settings.system = "METRIC"
     sc.unit_settings.length_unit = "MILLIMETERS"
-    sc["fonte_medidas"] = "Cores, pecas e inscricoes do video youtu.be/vEg7QTxI6fk; medidas estimadas"
+    sc["fonte_medidas"] = "Cores, pecas, inscricoes e proporcoes do video youtu.be/vEg7QTxI6fk; mm estimados"
     return root
 
 

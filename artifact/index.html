@@ -118,7 +118,7 @@ input:disabled{opacity:.4}
     </section>
     <section>
       <h2>Medidas</h2>
-      <div class="big"><div><b>120</b>mm de largura</div><div><b>95</b>mm de comprimento</div><div><b>84</b>mm de altura</div></div>
+      <div class="big"><div><b>108</b>mm de largura</div><div><b>100</b>mm de comprimento</div><div><b>66</b>mm de altura</div></div>
       <table id="mm"></table>
       <p class="note">Cores, peças e inscrições seguem o vídeo da carretilha (tampas azuis "Caster HIGH ENDURANCE REEL" e "5.3:1 GEAR RATIO / CA200 3BB", carretel dourado, estrela e manivela azuis, capa com plaqueta MARINE SPORTS). As medidas em milímetros são estimadas.</p>
     </section>
@@ -132,11 +132,11 @@ input:disabled{opacity:.4}
 <script>
 {
 const MEDIDAS = [
-  ["Tampas laterais (diâmetro)", "75 mm"], ["Placas laterais", "70 × 3 mm"], ["Vão entre as placas", "46 mm"],
-  ["Carretel: borda / tambor / largura", "60 / 22 / 44 mm"], ["Coroa (53 dentes, módulo 0,6)", "33 mm"],
-  ["Pinhão (10 dentes)", "7,2 mm"], ["Eixo do carretel ao da manivela", "18,9 mm"],
-  ["Manivela, entre manoplas", "84 mm"], ["Manoplas", "22 × 14 mm"], ["Estrela de fricção", "34 mm"],
-  ["Porca sextavada (chave)", "7 mm"], ["Tubo-guia ranhurado", "9 mm"], ["Pé", "62 × 12 mm"]
+  ["Tampas laterais (diâmetro)", "60 mm"], ["Placas laterais", "54 × 3 mm"], ["Vão entre as placas", "34 mm"],
+  ["Carretel: borda / tambor / largura", "40 / 15 / 32 mm"], ["Coroa (53 dentes)", "26 mm"],
+  ["Pinhão (10 dentes)", "5,8 mm"], ["Eixo do carretel ao da manivela", "15,1 mm"],
+  ["Manivela, entre manoplas", "88 mm"], ["Manoplas", "28 × 15 mm"], ["Estrela de fricção (5 braços)", "46 mm"],
+  ["Porca sextavada (chave)", "8 mm"], ["Tubo-guia ranhurado", "6,5 mm"], ["Pé", "62 × 12 mm"]
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.getElementById("mm").innerHTML = MEDIDAS.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
@@ -155,11 +155,11 @@ const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.3, 0.4
 scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.4));
 const camera = new THREE.PerspectiveCamera(32, 1, 0.002, 5);
 const controls = new THREE.OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.minDistance = 0.08; controls.maxDistance = 1.2;
+controls.enableDamping = true; controls.minDistance = 0.06; controls.maxDistance = 1.2;
 controls.target.set(0.012, 0, 0);
 
 // vistas: glTF tem Y para cima; X do Blender = X, Z do Blender = Y, Y do Blender = -Z
-const VIEWS = { iso: [0.26, 0.14, -0.22], frente: [0.012, 0.02, -0.36], lado: [0.38, 0.0, 0.0], esq: [-0.36, 0.03, -0.04], cima: [0.012, 0.38, -0.02] };
+const VIEWS = { iso: [0.208, 0.112, -0.176], frente: [0.010, 0.016, -0.288], lado: [0.304, 0.000, 0.000], esq: [-0.288, 0.024, -0.032], cima: [0.010, 0.304, -0.016] };
 let anim = null;
 function goView(v) {
   const to = new THREE.Vector3(...VIEWS[v]), from = camera.position.clone(), t0 = performance.now();
@@ -206,7 +206,7 @@ loadModel().then(gltf => {
     const name = nice(o.name), ud = o.userData || {};
     const cx = c.x * 1000, isCover = COVER.test(name);
     parts.push({ o, name, group: ud.conjunto || "Outras", desc: ud.descricao || "", base: o.position.clone(), cx,
-      spool: ud.conjunto === "Carretel" && Math.abs(cx) < 20, extra: isCover || /^(Colar interno|Rolamento)/.test(name) ? 12 : 0, isCover });
+      spool: ud.conjunto === "Carretel" && Math.abs(cx) < 15, extra: isCover || /^(Colar interno|Rolamento)/.test(name) ? 12 : 0, isCover });
   });
   document.getElementById("load").remove();
   document.getElementById("count").textContent = `(${parts.length})`;
@@ -258,8 +258,8 @@ ex.addEventListener("input", () => {
   const t = ex.value / 100;
   parts.forEach(p => {
     p.o.position.copy(p.base);
-    if (p.spool) { p.o.position.z += 70 * t; return; }      // frente do Blender (+Y) vira -Z no glTF: carretel sai pela frente
-    if (Math.abs(p.cx) > 20) { const s = Math.sign(p.cx); p.o.position.x += s * ((Math.abs(p.cx) - 20) * 2.2 + p.extra) * t; }
+    if (p.spool) { p.o.position.z += 55 * t; return; }      // frente do Blender (+Y) vira -Z no glTF: carretel sai pela frente
+    if (Math.abs(p.cx) > 15) { const s = Math.sign(p.cx); p.o.position.x += s * ((Math.abs(p.cx) - 15) * 2.4 + p.extra) * t; }
   });
   controls.target.set(0.012 + 0.03 * t, 0, 0);
 });
