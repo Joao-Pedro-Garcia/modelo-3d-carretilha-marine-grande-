@@ -1,7 +1,8 @@
 # Modelo 3D da carretilha Marine Sports Caster 400 3BI (Blender)
 
-Refeito no Blender 5.3, peça por peça, com tamanho real em milímetros. As medidas são **estimadas**
-(veja [MEDIDAS.md](MEDIDAS.md)). A ordem e os nomes das peças seguem o vídeo
+Feito no Blender 5.3, peça por peça, a partir da foto da CA400 e de quadros reais do vídeo
+[youtu.be/vEg7QTxI6fk](https://youtu.be/vEg7QTxI6fk). O que foi medido e o que é aproximado está em
+[MEDIDAS.md](MEDIDAS.md). A ordem e os nomes das peças seguem o vídeo
 [Montando uma Carretilha Marine Sports Caster 400-3bi](https://youtu.be/Ejav1F5xTLA) ([PECAS.md](PECAS.md)).
 
 ![Vistas](renders/folha_de_vistas.png)
@@ -14,17 +15,17 @@ Refeito no Blender 5.3, peça por peça, com tamanho real em milímetros. As med
   de ordem é recusada. Botões: Fazer este passo, Voltar um passo, Recomeçar.
 
 ## Arquivos
-- `blender/carretilha_caster400.blend`: cena do Blender. São 77 peças, cada uma com o nome do PECAS.md, em
+- `blender/carretilha_caster400.blend`: cena do Blender. São 75 peças, cada uma com o nome do PECAS.md, em
   4 coleções: Armação, Carretel, Lado direito (manivela) e Ponte esquerda.
-- `export/carretilha_caster400.glb`: o mesmo modelo para a web (1,2 MB, 47 mil triângulos, em metros).
+- `export/carretilha_caster400.glb`: o mesmo modelo para a web (3,3 MB, 121 mil triângulos, em metros).
 - `renders/`: vistas de conferência e a vista explodida.
 
 ## Como refazer
 ```bash
+python3 blender/texturas.py
 blender -b --factory-startup -P blender/carretilha_caster400.py -- --out blender/carretilha_caster400.blend
 blender -b blender/carretilha_caster400.blend -P blender/exportar_glb.py -- export/carretilha_caster400.glb
 python3 blender/glb_para_json.py export/carretilha_caster400.glb artifact/carretilha.json
-blender -b blender/carretilha_caster400.blend -P blender/render_vistas.py -- --out renders
-blender -b blender/carretilha_caster400.blend -P blender/render_vistas.py -- --out renders --explodir 1
+blender -b blender/carretilha_caster400.blend -P blender/comparar_foto.py -- saida.png          # pela câmera da foto
+blender -b blender/carretilha_caster400.blend -P blender/explodida.py -- saida.png explodida     # ou direita, esquerda
 ```
-

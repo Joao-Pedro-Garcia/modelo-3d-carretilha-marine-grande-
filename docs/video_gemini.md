@@ -489,3 +489,294 @@ Neste trecho do vídeo, são mostradas as peças internas durante a montagem e, 
 *   **13:03 - Discos de fricção (Drag Washers):** Conjunto de discos pretos (carbono/fibra) e metálicos (prata). Formato circular plano com furo central. Diâmetros variam de 20 mm a 35 mm. Ficam alojados dentro da engrenagem principal.
 *   **13:04 - Pinhão (Pinion Gear):** Bronze na cor dourada. Pequena engrenagem cilíndrica com dentes retos e ranhura de encaixe. Tamanho de aprox. 12 mm. Conecta a engrenagem principal ao carretel.
 *   **13:13 - Tampa lateral esquerda:** Azul metálico. Formato circular plano, sem textos aparentes neste lado. Diâmetro de aprox. 50 mm. Fecha o lado oposto à manivela.
+
+
+## Pergunta pontual: aro
+
+
+_These are Gemini's observations of the video, not frames you viewed yourself. Relay them as such; rerun with `--engine local` to inspect frames directly._
+
+Aqui está a especificação geométrica detalhada do chassi/armação cromada nua para modelagem 3D, com base no vídeo.
+
+---
+
+### **Convenção de Orientação**
+* **Referência:** Vista lateral do lado direito (lado da tampa da manivela).
+* **12h:** Topo da carretilha (lado oposto ao pé).
+* **06h:** Base da carretilha (pé de fixação na vara).
+* **Diâmetro Externo do Aro ($D$):** Diâmetro do anel circular metálico cromado.
+
+---
+
+### **1. Geometria dos Aros (Anéis Laterais)**
+* **Tipo:** O aro é uma chapa circular vazada no centro (disco com furo grande circular), e não uma chapa fechada `[06:14 - 06:21]`.
+* **Diâmetro Interno do Furo Central:** $\approx 0,70 D$ a $0,75 D$ `[06:14 - 06:21]`.
+* **Largura Radial da Chapa do Anel:** $\approx 0,13 D$ a $0,15 D$ `[06:14 - 06:21]`.
+* **Espessura da Chapa:** Não visível a medida exata em milímetros; visualmente é uma chapa fina estampada de aproximadamente $0,02 D$ a $0,03 D$ `[06:17 - 06:20]`.
+
+---
+
+### **2. Colunas Transversais de União**
+* **Quantidade:** 4 colunas cilíndricas estruturais que unem paralelamente o aro esquerdo ao aro direito `[06:14 - 06:21]`.
+* **Posicionamento no Relógio (vista do lado direito):**
+  * **Coluna 1:** $\approx 10\text{h}$ (superior traseira) `[06:17 - 06:21]`.
+  * **Coluna 2:** $\approx 02\text{h}$ (superior dianteira) `[06:17 - 06:21]`.
+  * **Coluna 3:** $\approx 04\text{h}30$ a $05\text{h}$ (inferior dianteira) `[06:17 - 06:21]`.
+  * **Coluna 4:** $\approx 07\text{h}30$ a $08\text{h}$ (inferior traseira) `[06:17 - 06:21]`.
+
+---
+
+### **3. Pinos/Hastes Roscados Externos**
+* **Quantidade e Localização:** 4 pinos roscados saindo perpendicularmente para fora na face externa do aro direito, exatamente coaxiais com as 4 colunas transversais descritas acima ($\approx 10\text{h}$, $02\text{h}$, $04\text{h}30$, e $07\text{h}30$) `[06:14 - 06:21]`.
+* **Comprimento Saliente dos Pinos:** $\approx 0,25 D$ a $0,30 D$ projetados para fora do aro direito `[06:17 - 06:21]`.
+
+---
+
+### **4. Pé da Carretilha (Base de Fixação)**
+* **Localização:** 06h (parte inferior do chassi) `[06:10 - 06:15]`.
+* **Forma e Curvatura:** Chapa retangular alongada com perfil curvado côncavo (visto de perfil) para se ajustar ao reel seat da vara de pesca, com pontas suavemente afiladas/arredondadas nas extremidades `[06:10 - 06:15]`.
+* **Fixação:** É soldado/rebitado transversalmente na parte inferior, conectando as duas colunas inferiores ($04\text{h}30$ e $07\text{h}30$) `[06:12 - 06:15]`.
+
+---
+
+### **5. Recortes, Orifícios e Detalhes Auxiliares**
+* **Furo com Marca de Corrosão:** Localizado a $\approx 05\text{h}30$ no flange do aro direito, próximo à borda inferior, destinado à retenção/parafuso secundário `[06:27 - 06:34]`.
+* **Pequenos Furos de Guia:** Orifícios circulares menores perfurados na chapa dos anéis em posições intermediárias ao redor do perímetro `[06:17 - 06:21]`.
+* **Dimensões em milímetros exatos / passo de rosca:** Não visível (não informado visualmente nem falado no áudio).
+
+
+## Pergunta pontual: polegar
+
+
+_These are Gemini's observations of the video, not frames you viewed yourself. Relay them as such; rerun with `--engine local` to inspect frames directly._
+
+Aqui estão os detalhes geométricos e visuais da **capa preta de apoio do polegar** e do **mecanismo de desarme**, observados no vídeo com as respectivas marcações de tempo:
+
+---
+
+### 1. Capa Preta de Apoio do Polegar (Barra Transversal Superior)
+* **Momentos de exibição:** [08:00] a [08:15]. A peça é removida e mostrada em detalhe aproximado entre [08:12] e [08:15].
+
+#### **Largura e Encaixe:**
+* **Largura em relação ao vão:** Ocupa **100% da largura livre** do vão entre os dois aros metálicos do chassi na barra transversal superior ([08:00]–[08:11]).
+* **Fixação:** Trata-se de um acabamento/luva de plástico que se encaixa sob pressão (clipada) ao redor do tubo/haste metálica superior da estrutura ([08:11]–[08:12]).
+
+#### **Geometria e Curvatura:**
+* **Vista frontal/superior ([08:13]):** Formato trapezoidal/retangular com cantos suavemente arredondados. A borda superior segue o raio de curvatura da estrutura cilíndrica do chassi.
+* **Perfil de apoio:** Superfície ergonômica levemente côncava no centro para acomodação anatômica do polegar.
+* **Superfície posterior/interna ([08:15]):** Estrutura oca/côncava com perfil em formato de "C" para abraçar a haste metálica do chassi.
+
+#### **Emblema e Inscrição (Texto Exato):**
+* **Formato do emblema ([08:13]):** Baixo-relevo oval embutido na metade esquerda da peça.
+* **Texto exato visível ([08:13]):** 
+  * Linha principal: **`CA200`** (lê-se claramente **CA200**, e não CA400).
+  * Acima do código do modelo, há um pequeno logotipo/marcação estilizada.
+* **Textura e Acabamento:** O corpo da peça tem acabamento plástico preto fosco/acetinado, enquanto o rebaixo oval do emblema possui fundo escuro com letras e contorno em acabamento prateado/metálico refletivo.
+
+---
+
+### 2. Botão/Barra de Desarme (Liberação do Carretel / Clutch Bar)
+* **Momentos de exibição:** [08:00] a [08:08].
+
+#### **Posição e Formato:**
+* **Posição:** Localizado na parte traseira inferior do chassi, estendendo-se entre **5h e 7h** em relação ao centro do aro circular.
+* **Formato e Material:** É uma lâmina/barra metálica plana e curva de tom prateado (cromado/inox), fixada às hastes pivotantes do chassi traseiro ([08:07]).
+* **Mecanismo:** Não é um botão de apertar pontual, mas sim uma barra basculante acionada pela pressão do polegar para baixo para desacoplar o carretel.
+
+---
+
+*Nota de verificação:* As informações acústicas/áudio do vídeo contêm apenas música de fundo sem narração explicativa; todas as especificações acima foram extraídas exclusivamente da análise visual dos quadros citados.
+
+
+## Pergunta pontual: guia
+
+
+_These are Gemini's observations of the video, not frames you viewed yourself. Relay them as such; rerun with `--engine local` to inspect frames directly._
+
+Abaixo estão as características geométricas e dimensionais dos componentes do mecanismo guia de linha no intervalo de **07:05 a 08:00**, utilizando referências de relógio (12h = topo / lado oposto ao pé da carretilha; 6h = base / lado do pé):
+
+---
+
+### 1. Guia de Linha (Carro Distribuidor)
+* **Corpo metálico [07:45 - 07:58]:**
+  * **Formato:** O núcleo central possui formato bulboso/esférico, com faces frontal e traseira levemente achatadas [07:47, 07:51]. É atravessado no sentido transversal por um furo passante liso e cilíndrico (onde corre o tubo ranhurado), cujo diâmetro corresponde a cerca de **0,55 D** a **0,6 D** do diâmetro total da esfera central [07:48].
+  * **Base (6h):** Projeção cilíndrica tubular dotada de **rosca macho externa** (onde rosqueia a tampa da unha) e cavidade interna lisa para guiar o corpo da unha [07:52 - 07:55]. Diâmetro externo da rosca de aproximadamente **0,55 D** do corpo central.
+  * **Topo (12h):** Ressalto cilíndrico vertical curto com dois orifícios cegos na face superior para ancoragem do arame guia [07:46 - 07:48].
+  * **Altura total do corpo usinado (sem o arame):** Cerca de **1,7 D** da esfera central [07:46, 07:52].
+* **Arame guia [07:45, 07:49 - 07:51, 07:57]:**
+  * **Quantidade e formato:** **1 único arame contínuo** dobrado em formato de grampo / "U" invertido longo com ápice em arco fechado e pernas retas paralelas verticais [07:50].
+  * **Cor:** Dourada (liga de latão/bronze) [07:45, 07:50].
+  * **Proporções:** O arco do arame estende-se para cima em uma altura de aproximadamente **1,1 a 1,2 vezes** a altura do próprio corpo de alumínio/latão [07:50, 07:57]. O vão interno entre as duas pernas do arame tem largura de aproximadamente **0,35** do diâmetro da projeção superior [07:45].
+
+---
+
+### 2. Barras Paralelas
+* **Configuração no chassi [07:13 - 07:15, 07:21 - 07:23, 07:27 - 07:30]:**
+  * O carro corre diretamente montado sobre o tubo ranhurado inferior (que atua como eixo estrutural deslizante).
+  * A estabilização rotacional superior do carro distribuidor é feita pelo arame (12h) que abraça/engata sobre a travessa estrutural cilíndrica frontal superior do chassi [07:21 - 07:23].
+  * Não há barra guia avulsa adicional desmontada no vídeo; trata-se das colunas fixas rebitadas do chassi [07:13, 07:59].
+
+---
+
+### 3. Tubo Ranhurado (Guia / Camisa do Fuso)
+* **Formato [07:38 - 07:44]:**
+  * Tubo cilíndrico oco de paredes finas de acabamento cromado.
+  * **Ranhura:** Abertura longitudinal contínua ao longo de praticamente todo o comprimento útil, com largura de fenda equivalente a cerca de **0,45 D** do diâmetro externo do tubo [07:39, 07:43].
+  * **Extremidades:** Borda chanfrada/entalhada na ponta para travamento angular nos mancais laterais do chassi [07:38, 07:44].
+
+---
+
+### 4. Fuso Sem-Fim (Worm Shaft)
+* **Geometria e canais [07:16 - 07:20]:**
+  * Eixo cilíndrico de aço com pista de sulco helicoidal de dupla entrada cruzada (avanço e recuo contínuos).
+  * **Contagem de voltas cruzadas:** Apresenta **4 passos helicoidais completos (4 cristas/ciclos de cruzamento)** ao longo da seção útil roscada [07:17 - 07:19].
+  * **Pontas:** 
+    * Lado esquerdo: espiga rebaixada escalonada com diâmetro de cerca de **0,4 D** do eixo central, terminando em ponta roscada fina/estriada onde acopla a engrenagem [07:18].
+    * Lado direito: munhão cilíndrico liso com colar limitador [07:18 - 07:20].
+
+---
+
+### 5. Unha (Pawl)
+* **Geometria [07:24 - 07:26]:**
+  * **Formato:** Pino cilíndrico escalonado usinado.
+  * **Extremidade de contato (topo):** Lâmina em formato de quilha/asa chanfrada (perfil em faca assimétrica curva) projetada para deslizar nas interseções dos canais do sem-fim [07:24, 07:26].
+  * **Corpo e base:** Cilindro oco com colar/aba de assentamento na base plana que se apoia no interior da tampa rosqueada [07:24, 07:26]. Altura total cerca de **1,8 vezes** o diâmetro da base.
+
+---
+
+### 6. Tampa Inferior (Pawl Cap / Porca da Unha)
+* **Geometria [07:05 - 07:11]:**
+  * Tampa cilíndrica metálica com topo cego.
+  * **Superfície externa:** Serrilhado/moleteado cruzado contínuo em toda a parede lateral para pega dos dedos [07:05, 07:08].
+  * **Interior [07:11]:** Rosca fêmea interna na borda e bolso cilíndrico rebaixado central de fundo plano para apoiar o colar da unha.
+  * **Proporções:** Altura axial de aproximadamente **0,6 D** do seu diâmetro externo; diâmetro externo cerca de **1,15 vezes** o diâmetro do pescoço roscado do carro guia.
+
+---
+
+### 7. Engrenagem na Ponta
+* **Observação [07:05 - 07:08]:**
+  * Na ponta do eixo sem-fim (lado esquerdo inferior do chassi), visualiza-se uma engrenagem de dentes retos em latão amarelo [07:05, 07:07].
+  * **Contagem de dentes e dimensões exatas:** **Não visível** em detalhe no intervalo (a peça é removida/afastada sem exibição em primeiro plano nem contagem identificável entre 07:05 e 08:00).
+
+
+## Pergunta pontual: carretel
+
+
+_These are Gemini's observations of the video, not frames you viewed yourself. Relay them as such; rerun with `--engine local` to inspect frames directly._
+
+Com base nas imagens do carretel no vídeo, seguem os parâmetros geométricos observados (adotando **$D$** como o diâmetro externo máximo da aba do carretel):
+
+---
+
+### 1. Perfil das Abas e Superfície
+* **Furos de alívio nas abas:** **Não existem furos.** As abas de alumínio dourado são completamente sólidas e lisas, sem perfurações de alívio de peso (visto em [05:26]–[05:29]).
+* **Face externa da aba (lado do freio):** Apresenta uma borda cilíndrica externa estreita com chanfro sutil, rebaixando-se em uma superfície cônica muito rasa (quase plana) em direção ao eixo central ([05:26]–[05:28]).
+* **Face interna da aba (leito do carretel):** Possui transição cônica/angulada a partir do tambor central abrindo até a borda externa cilíndrica ([05:33]).
+
+---
+
+### 2. Dimensões Globais e Tambor
+* **Largura do carretel (face externa a face externa das abas):** Aproximadamente **$0,75\,D$ a $0,80\,D$** ([05:33]).
+* **Diâmetro do tambor/núcleo interno:** **Não visível**, pois o núcleo está completamente coberto por linha multifilamento verde ([05:24], [05:33]).
+
+---
+
+### 3. Eixo Central
+* **Material/Tipo:** Eixo cilíndrico passante em aço retificado ([05:26], [05:33]).
+* **Diâmetro do eixo:** Aproximadamente **$0,08\,D$ a $0,10\,D$** ([05:26]).
+* **Comprimento projetado (lado do freio centrífugo):** Projeta-se para fora da face da aba em cerca de **$0,50\,D$ a $0,55\,D$** ([05:33], [05:38]).
+
+---
+
+### 4. Engrenagem Branca (Lado Oposto ao Freio)
+* **Localização e orientação:** Montada concêntrica ao eixo na face oposta ao freio centrífugo ([05:16], [05:24]).
+* **Contagem de dentes:** **12 dentes retos** com perfil involuto/esporão ([05:16]–[05:18]).
+* **Diâmetro externo da engrenagem:** Aproximadamente **$0,28\,D$ a $0,30\,D$** ([05:16], [05:24]).
+
+---
+
+### 5. Freio Centrífugo (Cruzeta e Sapatas)
+* **Cruzeta / Pinos:** 
+  * Não é uma cruzeta de 4 braços, mas sim uma haste/suporte com **2 pinos radiais diametralmente opostos a 180°** ([05:26]–[05:28]).
+  * Montada sobre um colar/bucha central escura ajustada ao redor do eixo ([05:26]).
+  * Envergadura total ponta a ponta dos pinos: aproximadamente **$0,45\,D$ a $0,50\,D$** ([05:26]).
+* **Sapatas de atrito:** 
+  * **2 sapatas cilíndricas pequenas** (uma em cada haste), feitas de plástico branco/translúcido, com furo passante para deslizamento radial livre ([05:27]–[05:31], desmontagem em [05:36]–[05:37]).
+
+
+## Pergunta pontual: esquerda
+
+
+_These are Gemini's observations of the video, not frames you viewed yourself. Relay them as such; rerun with `--engine local` to inspect frames directly._
+
+Abaixo estão os detalhes geométricos, mecânicos e dimensionais do lado esquerdo da carretilha observados no vídeo:
+
+---
+
+### 1. Tampa Azul – Face Externa (02:59 – 03:22)
+* **Perfil geral:** Corpo cilíndrico de perfil rebaixado nas bordas e face externa levemente abaulada/escalonada (02:59).
+* **Disco central:** Rebaixado em relação ao anel perimetral externo por meio de um chanfro circular côncavo (02:59 - 03:01). 
+  * Diâmetro do disco central: aproximadamente **0,62 D a 0,65 D** (sendo $D$ o diâmetro externo total da tampa).
+* **Textos gravados no disco central (02:59 – 03:01):**
+  * Linha superior: **`Caster`** em fonte itálica/estilizada, centralizada horizontal e ligeiramente acima do centro vertical.
+  * Linha inferior: **`HIGH ENDURANCE REEL`** em caixa alta, fonte linear sem serifa, centralizada logo abaixo de *Caster*.
+* **Parafusos externos de fixação (02:59 – 03:22):**
+  * Quantidade: **3 parafusos** Phillips metálicos prateados, embutidos em rebaixos escareados.
+  * Posições angulares (com 12h no topo / oposto ao pé):
+    * Parafuso 1: aproximadamente às **11h30** (02:59, 03:04).
+    * Parafuso 2: aproximadamente às **04h30** (02:59, 03:11).
+    * Parafuso 3: aproximadamente às **07h30** (02:59, 03:16).
+* **Botão preto deslizante do alarme / clicker (02:59 – 03:01):**
+  * Posição: entre **01h00 e 02h30** no perímetro superior direito.
+  * Formato: cursor curvo/arqueado acompanhando o raio externo da tampa, com superfície estriada para aderência do dedo.
+
+---
+
+### 2. Tampa Azul – Face Interna (03:26 – 03:40)
+* Cavidade oca com ressalto perimetral de encaixe.
+* Três torres/bossas cilíndricas com rosca interna alinhadas às posições dos parafusos externos (11h30, 04h30, 07h30) (03:36 - 03:39).
+* Na região interna correspondente ao botão do alarme (~10h30 a 11h30 na vista espelhada interna): alojamento da lâmina metálica de retenção e acionamento conectada ao botão preto externo (03:29, 03:36).
+* Centro interno liso e côncavo, sem rolamento embutido nessa concha plástica/metálica (03:36).
+
+---
+
+### 3. Placa Triangular de Suporte (03:27 – 03:35, 03:42 – 04:22)
+* **Formato:** Chapa metálica estampada no formato de triângulo equilátero com cantos arredondados (03:42).
+* **Fixações e furos (03:42 – 03:50):**
+  * Um furo em cada um dos 3 vértices para fixação nos pilares do chassi.
+  * Um parafuso de fixação intermediário visível na face plana (~03:45 - 03:50).
+* **Centro da placa:** Bucha usinada cilíndrica em latão dourado com alojamento para rolamento de esferas no centro (03:42, 04:18).
+* **Face interna da placa triangular (03:58 – 04:22):**
+  * Pino fixo de aço desfasado do centro para montagem da engrenagem plástica branca (04:18).
+  * Rolamento de esferas embutido no centro (04:18).
+
+---
+
+### 4. Engrenagem Branca Grande (03:58 – 04:22)
+* **Tipo:** Engrenagem reta (*spur gear*) de dentes retos em nylon/plástico branco com cubo central elevado (04:05).
+* **Diâmetro:** Aproximadamente **0,45 D a 0,50 D** em relação ao diâmetro do chassi lateral.
+* **Número de dentes:** **Não contável com exatidão absoluta** devido à resolução do vídeo e oclusão pelas mãos, mas estimada entre 42 e 48 dentes.
+* **Fixação:** Retida no pino de aço por uma arruela-trava metálica tipo *E-clip* (anel elástico tipo E), removida com pinça fina em 04:11 – 04:16.
+
+---
+
+### 5. Espaçadores Pretos (04:30 – 04:36)
+* **Quantidade:** **2 peças** (04:35).
+* **Formato:** Buchas tubulares cilíndricas lisas de polímero/borracha preta.
+* **Posição:** Encaixadas sobre as duas hastes/pilares inferiores do chassi (posições ~04h30 e ~07h30) (04:30 - 04:36).
+
+---
+
+### 6. Mola do Mecanismo (04:38 – 04:47)
+* **Tipo:** Micro mola helicoidal de tração em aço inox cilíndrico, com olhais fechados nas duas pontas (04:44).
+* **Comprimento:** Aproximadamente 6 a 8 mm relaxada (proporção minúscula vista na pinça em 04:44).
+* **Conexão:** Conecta um pino fixo superior do chassi à alavanca da placa meia-lua (04:38 – 04:42).
+
+---
+
+### 7. Placa Meia-Lua (04:53 – 05:10)
+* **Formato:** Chapa em arco / setor semicircular plano com extremidades arredondadas (04:56 – 04:58).
+* **Furos e cortes:**
+  * Dois rasgos retangulares/quadrados vazados de guia (04:56 - 04:57).
+  * Dois orifícios circulares para pinos guia/parafuso nas extremidades (04:56 - 04:57).
+* **Mecanismo articulado acoplado:** No centro do arco há um eixo curto com uma lingueta móvel/patilhão de catraca montada sob tensão (mecanismo sonoro/catraca do carretel), travada por anilha elástica metálica (05:04 – 05:09).
